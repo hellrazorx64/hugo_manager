@@ -33,15 +33,17 @@ Manage **Hugo** static websites, folders, publications, themes, fonts, color sch
 - Set **Languages (Multilingual)** on `Hugo Site` (e.g. `fr:Français, en:English, zh:中文`).
 - Click **Create Translation** on any `Hugo Publication` to create a linked draft sharing the same `translation_key`.
 
-### 4. Universal Action Button Shortcode
+### 4. Universal Action Button Shortcode (Links, Email & Iframe Modal)
 Insert buttons anywhere in Markdown via **Insert Shortcode → Action Button** or manually:
 ```markdown
 {{< button label="Écrire à info@menagetoi.ca →" href="mailto:info@menagetoi.ca" >}}
 {{< button label="Voir Partenariat →" href="/partenariat" >}}
 {{< button label="Réserver en ligne →" href="https://example.com" style="soft" >}}
+{{< button label="Ouvrir dans une fenêtre →" href="/partenariat" mode="iframe" >}}
 ```
 - Internal paths (`/partenariat`) automatically resolve **both** in `/hugo-preview/<site>/...` and on Cloudflare production.
 - External URLs automatically open in a new tab with `rel="noopener noreferrer"`.
+- `mode="iframe"` opens the target URL inside a responsive centered **Iframe Modal** (backdrop blur, `×` / `Esc` to close, `Ouvrir ↗` link) so visitors stay on the current page.
 
 ### 5. Multi-Site Cloudflare Deployment & Hardened Deploy Keys
 - **Host Compatibility** selector on `Hugo Deployment`:

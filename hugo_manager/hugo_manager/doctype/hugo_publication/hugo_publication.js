@@ -47,6 +47,14 @@ frappe.ui.form.on("Hugo Publication", {
 						default: "Prendre rendez-vous →",
 					},
 					{
+						label: "Open Mode",
+						fieldname: "btn_mode",
+						fieldtype: "Select",
+						options: "Normal Link\nIframe Modal (Stay on Page)",
+						default: "Normal Link",
+						depends_on: "eval:doc.shortcode=='Action Button (Email / Page / URL)'",
+					},
+					{
 						label: "Value / ID / URL (e.g. mailto:info@site.ca, /partenariat, https://...)",
 						fieldname: "val",
 						fieldtype: "Data",
@@ -58,7 +66,8 @@ frappe.ui.form.on("Hugo Publication", {
 					let snippet = "";
 					if (values.shortcode === "Action Button (Email / Page / URL)") {
 						const lbl = (values.btn_label || "En savoir plus →").replace(/"/g, "'");
-						snippet = `\n{{< button label="${lbl}" href="${values.val}" >}}\n`;
+						const modeAttr = values.btn_mode === "Iframe Modal (Stay on Page)" ? ' mode="iframe"' : "";
+						snippet = `\n{{< button label="${lbl}" href="${values.val}"${modeAttr} >}}\n`;
 					} else if (values.shortcode === "YouTube Embed") {
 						snippet = `\n{{< youtube ${values.val} >}}\n`;
 					} else if (values.shortcode === "Figure with Caption") {

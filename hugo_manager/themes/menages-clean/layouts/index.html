@@ -519,10 +519,11 @@
 
 <!-- 3B. INTERACTIVE EMPATHY SELECTOR ("Où en êtes-vous aujourd'hui ?") — Services anchor -->
 <section id="services" class="reveal"
-  style="padding: 4.5rem 0;">
+  style="padding: 4.5rem 0 2rem;">
   <div class="container">
     <div class="eyebrow" data-frappe-block="real_eyebrow">{{ hugo.Data.blocks.real_eyebrow | default "VOUS N'ÊTES PAS SEUL·E · CLIQUEZ SUR VOTRE RÉALITÉ" }}</div>
-    <h2 style="font-size: clamp(1.9rem, 3.2vw, 2.5rem); margin: 0 0 1.75rem;" data-frappe-block="real_title">{{ hugo.Data.blocks.real_title | default "Où en êtes-vous aujourd'hui ?" }}</h2>
+    <h2 style="font-size: clamp(1.9rem, 3.2vw, 2.5rem); margin: 0 0 0.5rem;" data-frappe-block="real_title">{{ hugo.Data.blocks.real_title | default "Où en êtes-vous aujourd'hui ?" }}</h2>
+    <p style="color:var(--muted); font-size:1.05rem; margin: 0 0 1.75rem; max-width:720px;" data-frappe-block="services_lead">{{ hugo.Data.blocks.services_lead | default "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt." }}</p>
     <div class="reality-grid" id="reality-grid">
       <button class="reality-btn active" onclick="pickReality(0, this)">
         <strong>Neurodivergence</strong>
@@ -548,11 +549,10 @@
 </section>
 
 <!-- 4. EXPANDABLE IN-PLACE SERVICES -->
-<section id="services-list" class="reveal" style="padding: 5.5rem 0;">
+<section id="services-list" class="reveal" style="padding: 2.5rem 0 5.5rem;">
   <div class="container" style="max-width: 960px;">
     <div class="eyebrow" style="margin-bottom:0.2rem;" data-frappe-block="services_eyebrow">{{ hugo.Data.blocks.services_eyebrow | default "PARCOURS ÉTAPE PAR ÉTAPE · CLIQUEZ POUR DÉPLIER" }}</div>
-    <h2 style="font-size: clamp(2rem, 3.6vw, 2.75rem); margin: 0 0 0.5rem;" data-frappe-block="services_title">{{ hugo.Data.blocks.services_title | default "Un accompagnement clair, à votre rythme" }}</h2>
-    <p style="color:var(--text); font-size:1.05rem; margin: 0 0 0.65rem; max-width:680px;" data-frappe-block="services_lead">{{ hugo.Data.blocks.services_lead | default "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt." }}</p>
+    <h2 style="font-size: clamp(2rem, 3.6vw, 2.75rem); margin: 0 0 0.75rem;" data-frappe-block="services_title">{{ hugo.Data.blocks.services_title | default "Un accompagnement clair, à votre rythme" }}</h2>
     <p style="color:var(--muted); margin: 0 0 2.25rem; max-width:640px;" data-frappe-block="services_subtitle">
       {{ hugo.Data.blocks.services_subtitle | default "Cliquez sur chaque service ci-dessous pour lire tous les détails directement sur cette page." }}
     </p>
@@ -580,7 +580,7 @@
 
 <!-- 5. FAQ EXPANDABLE -->
 <section id="faq" class="reveal"
-  style="background: var(--bg-sage); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding: 4.5rem 0;">
+  style="scroll-margin-top: 74px; background: var(--bg-sage); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding: 4.5rem 0;">
   <div class="container" style="max-width: 960px;">
     {{ range (where .Site.RegularPages "Section" "faq") }}
     <details class="exp-card" data-frappe-doctype="Hugo Publication" data-frappe-doc="{{ .Params.frappe_doc }}">
@@ -631,5 +631,24 @@
   // Gentle Scroll Reveals
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Click FAQ -> scroll top of block to top of page, THEN expand
+  function scrollAndOpenFaq() {
+    const faqSec = document.getElementById('faq');
+    if (!faqSec) return;
+    faqSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      const card = faqSec.querySelector('details.exp-card');
+      if (card) card.open = true;
+    }, 450);
+  }
+  document.querySelectorAll('a[href$="#faq"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      history.replaceState(null, '', '#faq');
+      scrollAndOpenFaq();
+    });
+  });
+  if (window.location.hash === '#faq') setTimeout(scrollAndOpenFaq, 150);
 </script>
 {{ end }}

@@ -10,7 +10,16 @@
   <script>
     (function(){
       const s = localStorage.getItem('mt-theme');
-      if (s) document.documentElement.setAttribute('data-theme', s);
+      const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+      document.documentElement.setAttribute('data-theme', s || (mq && mq.matches ? 'dark' : 'light'));
+      if (mq && mq.addEventListener) {
+        mq.addEventListener('change', function(e) {
+          if (!localStorage.getItem('mt-theme')) {
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            if (typeof sync === 'function') sync();
+          }
+        });
+      }
     })();
   </script>
   <style>
