@@ -36,11 +36,18 @@ frappe.ui.form.on("Hugo Publication", {
 						label: "Shortcode",
 						fieldname: "shortcode",
 						fieldtype: "Select",
-						options: "YouTube Embed\nFigure with Caption\nCode Block\nCallout Note",
+						options: "Action Button (Email / Page / URL)\nYouTube Embed\nFigure with Caption\nCode Block\nCallout Note",
 						reqd: 1,
 					},
 					{
-						label: "Value / ID / URL",
+						label: "Button Label (for Action Button)",
+						fieldname: "btn_label",
+						fieldtype: "Data",
+						depends_on: "eval:doc.shortcode=='Action Button (Email / Page / URL)'",
+						default: "Prendre rendez-vous →",
+					},
+					{
+						label: "Value / ID / URL (e.g. mailto:info@site.ca, /partenariat, https://...)",
 						fieldname: "val",
 						fieldtype: "Data",
 						reqd: 1,
@@ -49,7 +56,10 @@ frappe.ui.form.on("Hugo Publication", {
 				primary_action_label: __("Insert"),
 				primary_action(values) {
 					let snippet = "";
-					if (values.shortcode === "YouTube Embed") {
+					if (values.shortcode === "Action Button (Email / Page / URL)") {
+						const lbl = (values.btn_label || "En savoir plus →").replace(/"/g, "'");
+						snippet = `\n{{< button label="${lbl}" href="${values.val}" >}}\n`;
+					} else if (values.shortcode === "YouTube Embed") {
 						snippet = `\n{{< youtube ${values.val} >}}\n`;
 					} else if (values.shortcode === "Figure with Caption") {
 						snippet = `\n{{< figure src="${values.val}" caption="Caption here" >}}\n`;

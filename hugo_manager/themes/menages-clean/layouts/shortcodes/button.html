@@ -1,0 +1,12 @@
+{{- $label := .Get "label" | default "En savoir plus →" -}}
+{{- $href := .Get "href" | default "#" -}}
+{{- $style := .Get "style" | default "primary" -}}
+{{- $isExternal := or (hasPrefix $href "http://") (hasPrefix $href "https://") -}}
+{{- $isMail := hasPrefix $href "mailto:" -}}
+{{- $isHash := hasPrefix $href "#" -}}
+{{- $resolved := $href -}}
+{{- if and (not $isExternal) (not $isMail) (not $isHash) -}}
+  {{- $base := .Site.Home.RelPermalink | strings.TrimSuffix "/" -}}
+  {{- $resolved = printf "%s/%s" $base (strings.TrimPrefix "/" $href) -}}
+{{- end -}}
+<a class="btn {{ if eq $style "soft" }}btn-soft{{ else }}btn-sage{{ end }}" href="{{ $resolved }}"{{ if $isExternal }} target="_blank" rel="noopener noreferrer"{{ end }} style="margin:0.5rem 0.5rem 0.5rem 0;">{{ $label }}</a>

@@ -612,10 +612,10 @@ def apply_custom_fonts(site_doc, output_dir: Path, base_url: str):
 		color_vars.append(f"--sage:{primary_color};--accent:{primary_color};--teal:{primary_color};--cyan:{primary_color};--gold:{primary_color};")
 	if secondary_color:
 		color_vars.append(f"--clay:{secondary_color};--sage-dark:{secondary_color};--accent-dark:{secondary_color};--violet:{secondary_color};")
-	if tertiary_color:
-		color_vars.append(f"--bg-sage:{tertiary_color};--bg-alt:{tertiary_color};")
 	if color_vars:
 		css_lines.append(f":root {{ {' '.join(color_vars)} }}")
+	if tertiary_color:
+		css_lines.append(f':root:not([data-theme="dark"]) {{ --bg-sage:{tertiary_color};--bg-alt:{tertiary_color}; }}')
 
 	for bkey, bfont, bsize, bcolor in block_overrides:
 		if not bkey.startswith("text::"):
