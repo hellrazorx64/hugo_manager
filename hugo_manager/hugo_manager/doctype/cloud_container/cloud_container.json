@@ -1,0 +1,417 @@
+{
+ "actions": [],
+ "autoname": "field:container_name",
+ "creation": "2026-12-30 04:40:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "tab_connection",
+  "container_name",
+  "provider",
+  "is_active",
+  "auto_sync_enabled",
+  "column_break_1",
+  "account_id",
+  "bucket_name",
+  "region",
+  "section_credentials",
+  "access_key_id",
+  "secret_access_key",
+  "column_break_2",
+  "endpoint_url",
+  "public_base_url",
+  "section_turnstile",
+  "turnstile_site_key",
+  "column_break_ts",
+  "turnstile_secret_key",
+  "section_archive",
+  "processed_prefix",
+  "column_break_3",
+  "failed_prefix",
+  "section_status",
+  "last_sync_status",
+  "last_synced_on",
+  "last_sync_log",
+  "tab_scheduling",
+  "enable_scheduling",
+  "availability_key",
+  "pending_prefix",
+  "column_break_sched_1",
+  "booking_api_url",
+  "booking_contact_creation",
+  "section_scheduling_target",
+  "booking_target_doctype",
+  "booking_determining_field",
+  "column_break_sched_target",
+  "booking_determining_value",
+  "section_scheduling_rules",
+  "slot_duration_minutes",
+  "slot_spacing_minutes",
+  "lookahead_days",
+  "column_break_4",
+  "working_hours_start",
+  "working_hours_end",
+  "working_days",
+  "tab_form",
+  "enable_form",
+  "form_pending_prefix",
+  "form_api_url",
+  "section_forms_table",
+  "forms"
+ ],
+ "fields": [
+  {
+   "fieldname": "tab_connection",
+   "fieldtype": "Tab Break",
+   "label": "Connection"
+  },
+  {
+   "fieldname": "container_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Container Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "Cloudflare R2",
+   "fieldname": "provider",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Provider",
+   "options": "Cloudflare R2\nAmazon S3\nCustom S3-Compatible",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Active"
+  },
+  {
+   "default": "0",
+   "description": "Enable scheduled push of availability.json and pull of pending items every 5 minutes.",
+   "fieldname": "auto_sync_enabled",
+   "fieldtype": "Check",
+   "label": "Auto Sync Enabled"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Cloudflare Account ID (auto-builds the R2 S3 endpoint if Endpoint URL is blank).",
+   "fieldname": "account_id",
+   "fieldtype": "Data",
+   "label": "Cloudflare Account ID"
+  },
+  {
+   "fieldname": "bucket_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Bucket Name",
+   "reqd": 1
+  },
+  {
+   "default": "auto",
+   "description": "Use 'auto' for Cloudflare R2.",
+   "fieldname": "region",
+   "fieldtype": "Data",
+   "label": "Region"
+  },
+  {
+   "fieldname": "section_credentials",
+   "fieldtype": "Section Break",
+   "label": "Credentials & Endpoints"
+  },
+  {
+   "description": "R2 API Token Access Key ID.",
+   "fieldname": "access_key_id",
+   "fieldtype": "Data",
+   "label": "Access Key ID"
+  },
+  {
+   "description": "R2 API Token Secret Access Key (stored encrypted).",
+   "fieldname": "secret_access_key",
+   "fieldtype": "Password",
+   "label": "Secret Access Key"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Optional override. For Cloudflare R2: https://<account_id>.r2.cloudflarestorage.com",
+   "fieldname": "endpoint_url",
+   "fieldtype": "Data",
+   "label": "S3 Endpoint URL"
+  },
+  {
+   "description": "Public URL where this Worker / bucket is served (e.g. https://scheduling-api.workers.dev).",
+   "fieldname": "public_base_url",
+   "fieldtype": "Data",
+   "label": "Public Base URL"
+  },
+  {
+   "fieldname": "section_turnstile",
+   "fieldtype": "Section Break",
+   "label": "Cloudflare Turnstile (Spam Protection)"
+  },
+  {
+   "description": "Public Site Key used in the website HTML widget.",
+   "fieldname": "turnstile_site_key",
+   "fieldtype": "Data",
+   "label": "Turnstile Site Key"
+  },
+  {
+   "fieldname": "column_break_ts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Private Secret Key (stored encrypted, used by the Cloudflare Worker to verify tokens).",
+   "fieldname": "turnstile_secret_key",
+   "fieldtype": "Password",
+   "label": "Turnstile Secret Key"
+  },
+  {
+   "fieldname": "section_archive",
+   "fieldtype": "Section Break",
+   "label": "Shared Archive Paths"
+  },
+  {
+   "default": "processed/",
+   "fieldname": "processed_prefix",
+   "fieldtype": "Data",
+   "label": "Processed Prefix"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "failed/",
+   "fieldname": "failed_prefix",
+   "fieldtype": "Data",
+   "label": "Failed Prefix"
+  },
+  {
+   "fieldname": "section_status",
+   "fieldtype": "Section Break",
+   "label": "Sync Status"
+  },
+  {
+   "default": "Idle",
+   "fieldname": "last_sync_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Last Sync Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_synced_on",
+   "fieldtype": "Datetime",
+   "label": "Last Synced On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_sync_log",
+   "fieldtype": "Small Text",
+   "label": "Last Sync Log",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tab_scheduling",
+   "fieldtype": "Tab Break",
+   "label": "Scheduling"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_scheduling",
+   "fieldtype": "Check",
+   "label": "Enable Scheduling"
+  },
+  {
+   "default": "availability.json",
+   "depends_on": "eval:doc.enable_scheduling",
+   "fieldname": "availability_key",
+   "fieldtype": "Data",
+   "label": "Availability JSON Key"
+  },
+  {
+   "default": "bookings/pending/",
+   "depends_on": "eval:doc.enable_scheduling",
+   "fieldname": "pending_prefix",
+   "fieldtype": "Data",
+   "label": "Pending Bookings Prefix"
+  },
+  {
+   "fieldname": "column_break_sched_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "/api/book",
+   "depends_on": "eval:doc.enable_scheduling",
+   "description": "Cloudflare Worker endpoint that accepts booking form submissions.",
+   "fieldname": "booking_api_url",
+   "fieldtype": "Data",
+   "label": "Booking API URL"
+  },
+  {
+   "default": "Only on Accept",
+   "depends_on": "eval:doc.enable_scheduling",
+   "description": "Existing Contacts are always matched & linked automatically. Choose when to create a new Contact if none exists.",
+   "fieldname": "booking_contact_creation",
+   "fieldtype": "Select",
+   "label": "New Contact Creation",
+   "options": "Only on Accept\nImmediately on Pull\nNever (Match Existing Only)"
+  },
+  {
+   "depends_on": "eval:doc.enable_scheduling",
+   "fieldname": "section_scheduling_target",
+   "fieldtype": "Section Break",
+   "label": "Target Record Classification"
+  },
+  {
+   "default": "Lead",
+   "fieldname": "booking_target_doctype",
+   "fieldtype": "Link",
+   "label": "Target DocType",
+   "options": "DocType"
+  },
+  {
+   "default": "custom_intake_form",
+   "description": "Field on Target DocType used to identify bookings.",
+   "fieldname": "booking_determining_field",
+   "fieldtype": "Autocomplete",
+   "label": "Determining Field"
+  },
+  {
+   "fieldname": "column_break_sched_target",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Appointment Booking",
+   "description": "Value written to the Determining Field for pulled bookings.",
+   "fieldname": "booking_determining_value",
+   "fieldtype": "Autocomplete",
+   "label": "Determining Value"
+  },
+  {
+   "depends_on": "eval:doc.enable_scheduling",
+   "fieldname": "section_scheduling_rules",
+   "fieldtype": "Section Break",
+   "label": "Slot & Working Hours Rules"
+  },
+  {
+   "default": "60",
+   "fieldname": "slot_duration_minutes",
+   "fieldtype": "Int",
+   "label": "Slot Duration (Minutes)"
+  },
+  {
+   "default": "0",
+   "description": "Optional buffer/breathing time between appointments (e.g. 20 min slot + 10 min spacing = 30 min intervals).",
+   "fieldname": "slot_spacing_minutes",
+   "fieldtype": "Int",
+   "label": "Spacing / Buffer (Minutes)"
+  },
+  {
+   "default": "14",
+   "fieldname": "lookahead_days",
+   "fieldtype": "Int",
+   "label": "Lookahead Days"
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "09:00",
+   "description": "24h format, e.g. 09:00",
+   "fieldname": "working_hours_start",
+   "fieldtype": "Data",
+   "label": "Working Hours Start"
+  },
+  {
+   "default": "17:00",
+   "description": "24h format, e.g. 17:00",
+   "fieldname": "working_hours_end",
+   "fieldtype": "Data",
+   "label": "Working Hours End"
+  },
+  {
+   "default": "Mon,Tue,Wed,Thu,Fri",
+   "description": "Comma-separated: Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+   "fieldname": "working_days",
+   "fieldtype": "Data",
+   "label": "Working Days"
+  },
+  {
+   "fieldname": "tab_form",
+   "fieldtype": "Tab Break",
+   "label": "Forms"
+  },
+  {
+   "default": "1",
+   "fieldname": "enable_form",
+   "fieldtype": "Check",
+   "label": "Enable Form Submissions"
+  },
+  {
+   "default": "leads/pending/",
+   "depends_on": "eval:doc.enable_form",
+   "description": "Fallback R2 prefix for generic /api/contact submissions.",
+   "fieldname": "form_pending_prefix",
+   "fieldtype": "Data",
+   "label": "Default Contact Form Prefix"
+  },
+  {
+   "default": "/api/form",
+   "depends_on": "eval:doc.enable_form",
+   "description": "Base Worker endpoint for forms (e.g. https://<worker>.workers.dev/api/form/<form_key>).",
+   "fieldname": "form_api_url",
+   "fieldtype": "Data",
+   "label": "Form API Base URL"
+  },
+  {
+   "depends_on": "eval:doc.enable_form",
+   "fieldname": "section_forms_table",
+   "fieldtype": "Section Break",
+   "label": "Configured Forms"
+  },
+  {
+   "depends_on": "eval:doc.enable_form",
+   "description": "Define as many forms as you need (e.g. Client Form, Partner Form). Each row maps to its own R2 prefix and Lead metadata.",
+   "fieldname": "forms",
+   "fieldtype": "Table",
+   "label": "Forms",
+   "options": "Cloud Container Form"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-30 06:38:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hugo Manager",
+ "name": "Cloud Container",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

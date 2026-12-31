@@ -1,0 +1,174 @@
+{
+ "actions": [],
+ "autoname": "field:deployment_name",
+ "creation": "2026-12-21 21:58:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "deployment_name",
+  "production_base_url",
+  "host_target",
+  "include_cf_r2_function",
+  "column_break_1",
+  "git_repo_url",
+  "git_branch",
+  "git_token",
+  "ssh_private_key",
+  "ssh_passphrase",
+  "ssh_public_key",
+  "section_sites",
+  "sites",
+  "section_status",
+  "last_status",
+  "last_deployed_on",
+  "column_break_2",
+  "output_path",
+  "last_log"
+ ],
+ "fields": [
+  {
+   "fieldname": "deployment_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Deployment Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "description": "e.g. https://mydomain.com",
+   "fieldname": "production_base_url",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Production Base URL",
+   "reqd": 1
+  },
+  {
+   "default": "Cloudflare Workers (Static Assets)",
+   "description": "Formats the output directory and config files for your hosting provider.",
+   "fieldname": "host_target",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Host Compatibility",
+   "options": "Cloudflare Workers (Static Assets)\nCloudflare Pages\nGitHub Pages / Static Root"
+  },
+  {
+   "default": "1",
+   "description": "Generates Cloudflare R2 form handler (worker.js or functions/api/contact.js).",
+   "fieldname": "include_cf_r2_function",
+   "fieldtype": "Check",
+   "label": "Include Cloudflare R2 Form Function"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Optional Git repository URL for one-click push to Cloudflare Pages.",
+   "fieldname": "git_repo_url",
+   "fieldtype": "Data",
+   "label": "Git Repo URL"
+  },
+  {
+   "default": "main",
+   "fieldname": "git_branch",
+   "fieldtype": "Data",
+   "label": "Git Branch"
+  },
+  {
+   "description": "Optional Personal Access Token for HTTPS git push.",
+   "fieldname": "git_token",
+   "fieldtype": "Password",
+   "label": "Git Token"
+  },
+  {
+   "description": "Encrypted ED25519/RSA SSH Deploy Private Key. Use 'Generate Deploy Key' or paste your own.",
+   "fieldname": "ssh_private_key",
+   "fieldtype": "Password",
+   "label": "SSH Deploy Private Key"
+  },
+  {
+   "description": "Optional passphrase for the SSH Deploy Key (stored encrypted).",
+   "fieldname": "ssh_passphrase",
+   "fieldtype": "Password",
+   "label": "SSH Key Passphrase"
+  },
+  {
+   "description": "Copy this public key into GitHub/GitLab → Repository → Settings → Deploy Keys (enable Write access).",
+   "fieldname": "ssh_public_key",
+   "fieldtype": "Small Text",
+   "label": "SSH Deploy Public Key",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_sites",
+   "fieldtype": "Section Break",
+   "label": "Mounted Hugo Sites"
+  },
+  {
+   "fieldname": "sites",
+   "fieldtype": "Table",
+   "label": "Sites",
+   "options": "Hugo Deployment Site",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_status",
+   "fieldtype": "Section Break",
+   "label": "Deployment Status"
+  },
+  {
+   "default": "Not Built",
+   "fieldname": "last_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Last Status",
+   "options": "Not Built\nBuilt\nPushed\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_deployed_on",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Last Deployed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "output_path",
+   "fieldtype": "Data",
+   "label": "Unified Output Path",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_log",
+   "fieldtype": "Code",
+   "label": "Last Build / Push Log",
+   "read_only": 1
+  }
+ ],
+ "modified": "2026-12-21 21:58:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hugo Manager",
+ "name": "Hugo Deployment",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

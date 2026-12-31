@@ -1,0 +1,18 @@
+{{ define "main" }}
+  <section class="reveal visible" style="margin-bottom: 2.5rem;">
+    <div class="mono" style="font-size:0.78rem; color:#38bdf8; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:0.5rem;">SECTION // {{ .Section }}</div>
+    <h1 class="gradient-text" style="font-size:clamp(2.2rem, 4.5vw, 3.4rem); margin:0 0 0.75rem;">{{ .Title }}</h1>
+    {{ with .Description }}<p style="color:#94a3b8; font-size:1.1rem; max-width:680px; margin:0;">{{ . }}</p>{{ end }}
+  </section>
+
+  <div class="grid reveal visible">
+    {{ range .Pages.ByWeight }}
+      <a href="{{ .RelPermalink | strings.TrimSuffix "/" }}" class="holo-card" style="text-decoration:none; color:inherit; display:block;">
+        <div class="mono" style="font-size:0.72rem; color:#38bdf8; margin-bottom:0.6rem;">{{ .Date.Format "Jan 2006" }}</div>
+        <h2 style="margin:0 0 0.65rem; font-size:1.35rem; color:#fff;">{{ .Title }}</h2>
+        <p style="color:#94a3b8; font-size:0.95rem; margin:0 0 1.15rem;">{{ .RawSummary | default .Summary }}</p>
+        <div>{{ range .Params.tags }}<span class="tag">{{ . }}</span>{{ end }}</div>
+      </a>
+    {{ end }}
+  </div>
+{{ end }}

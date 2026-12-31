@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr-CA" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if not .IsHome }}{{ .Title }} — {{ end }}{{ .Site.Title }}</title>
+  {{ with .Description }}<meta name="description" content="{{ . }}">{{ end }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function(){
+      const s = localStorage.getItem('mt-theme');
+      if (s) document.documentElement.setAttribute('data-theme', s);
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --bg-sage: #eef3f0;
+      --surface: #ffffff;
+      --text: #1e2a25;
+      --muted: #52635c;
+      --sage: #355e50;
+      --sage-dark: #26463b;
+      --clay: #b87c5a;
+      --border: rgba(30, 42, 37, 0.1);
+      --header: rgba(250, 248, 244, 0.9);
+    }
+    [data-theme="dark"] {
+      --bg: #101715;
+      --bg-sage: #16211d;
+      --surface: #18231f;
+      --text: #edf2ef;
+      --muted: #9fb2aa;
+      --sage: #7ab39d;
+      --sage-dark: #5e9680;
+      --clay: #d99f7e;
+      --border: rgba(237, 242, 239, 0.1);
+      --header: rgba(16, 23, 21, 0.9);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      line-height: 1.75; transition: background 0.3s ease, color 0.3s ease;
+    }
+    h1, h2, h3, .serif { font-family: 'Fraunces', Georgia, serif; font-weight: 600; letter-spacing: -0.015em; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 1.75rem; }
+
+    /* Calm, Airy Header */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--header); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 1.05rem 1.75rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 0.75rem;
+      text-decoration: none; color: var(--text); font-size: 1.25rem;
+    }
+    .brand-dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--bg-sage); border: 1.5px solid var(--sage);
+      color: var(--sage); display: grid; place-items: center;
+      font-family: 'Fraunces', serif; font-weight: 600; font-size: 0.95rem;
+    }
+    nav { display: flex; align-items: center; gap: 1.75rem; flex-wrap: wrap; }
+    nav a {
+      color: var(--muted); text-decoration: none; font-size: 0.92rem; font-weight: 500;
+      transition: color 0.2s ease;
+    }
+    nav a:hover, nav a.active { color: var(--sage); font-weight: 600; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.85rem 1.65rem; border-radius: 6px; font-weight: 600; font-size: 0.92rem;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: all 0.25s ease;
+    }
+    .btn-sage { background: var(--sage); color: #fff; }
+    [data-theme="dark"] .btn-sage { color: #0f1715; }
+    .btn-sage:hover { background: var(--sage-dark); transform: translateY(-1px); }
+    .btn-soft { background: var(--bg-sage); color: var(--sage); border-color: var(--border); }
+    .btn-soft:hover { border-color: var(--sage); }
+
+    .eyebrow {
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.14em; color: var(--clay); margin-bottom: 0.75rem;
+    }
+    .prose h2 { font-size: 1.7rem; margin-top: 2.25rem; color: var(--text); }
+    .prose h3 { font-size: 1.25rem; margin-top: 1.5rem; color: var(--sage); }
+    .prose p, .prose li { color: var(--muted); font-size: 1.03rem; }
+    .prose strong { color: var(--text); }
+    .prose blockquote {
+      margin: 1.75rem 0; padding: 1.25rem 1.75rem;
+      border-left: 3px solid var(--sage); background: var(--bg-sage);
+      font-family: 'Fraunces', serif; font-style: italic; font-size: 1.15rem; color: var(--text);
+    }
+
+    footer {
+      border-top: 1px solid var(--border); background: var(--bg-sage);
+      padding: 3.5rem 0 2.5rem; margin-top: 5rem; color: var(--muted); font-size: 0.88rem;
+    }
+    footer a { color: var(--sage); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand serif" href="{{ .Site.Home.RelPermalink | strings.TrimSuffix "/" }}">
+        {{ with .Site.Params.logo }}
+          <img src="{{ $.Site.BaseURL | strings.TrimSuffix "/" }}/{{ . }}" style="height:36px; transform:scale(1.25); transform-origin:left center; margin-right:6px;" alt="{{ $.Site.Title }}">
+        {{ else }}
+          <span class="brand-dot">M</span>
+        {{ end }}
+        <span>{{ with .Site.Params.title_html }}{{ . | safeHTML }}{{ else }}{{ .Site.Title }}{{ end }}</span>
+      </a>
+      <nav>
+        {{ $homeSections := slice "a-propos" "approches" "services" "faq" "contact" }}
+        {{ range .Site.Sections.ByWeight }}
+          {{ if in $homeSections .Section }}
+            <a href="{{ $.Site.Home.RelPermalink | strings.TrimSuffix "/" }}#{{ .Section }}">{{ .Title }}</a>
+          {{ else }}
+            <a href="{{ .RelPermalink | strings.TrimSuffix "/" }}" class="{{ if eq $.Section .Section }}active{{ end }}">{{ .Title }}</a>
+          {{ end }}
+        {{ end }}
+        <button class="btn btn-soft" style="padding:0.45rem 0.8rem; font-size:0.78rem;" onclick="toggleTheme()" id="theme-lbl">☾</button>
+      </nav>
+    </div>
+  </header>
+
+  {{ block "main" . }}{{ end }}
+
+  <footer>
+    <div class="container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:2rem;">
+      <div>
+        <div class="serif" style="font-size:1.3rem; color:var(--text); margin-bottom:0.5rem;" data-frappe-block="footer_brand">{{ hugo.Data.blocks.footer_brand | default "Ménage-toi, M-toi !" }}</div>
+        <p style="margin:0;" data-frappe-block="footer_desc">{{ hugo.Data.blocks.footer_desc | default "Désencombrement et organisation résidentielle avec bienveillance. Laval · Rive-Nord · Nord de Montréal." }}</p>
+      </div>
+      <div>
+        <div class="eyebrow" data-frappe-block="footer_prot_title">{{ hugo.Data.blocks.footer_prot_title | default "Protections" }}</div>
+        <div style="display:grid; gap:0.2rem;">
+          {{ $fp1 := hugo.Data.blocks.footer_prot_1 | default "Membre AEESQ nº 10252" }}{{ if ne $fp1 "__HIDDEN__" }}<span data-frappe-block="footer_prot_1">{{ $fp1 }}</span>{{ end }}
+          {{ $fp2 := hugo.Data.blocks.footer_prot_2 | default "Organisatrice formée OPC" }}{{ if ne $fp2 "__HIDDEN__" }}<span data-frappe-block="footer_prot_2">{{ $fp2 }}</span>{{ end }}
+          {{ $fp3 := hugo.Data.blocks.footer_prot_3 | default "Assurance 2 M$ (La Turquoise)" }}{{ if ne $fp3 "__HIDDEN__" }}<span data-frappe-block="footer_prot_3">{{ $fp3 }}</span>{{ end }}
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow" data-frappe-block="footer_contact_title">{{ hugo.Data.blocks.footer_contact_title | default "Me joindre" }}</div>
+        <div style="display:grid; gap:0.2rem;">
+          <a href="mailto:info@menagetoi.ca" data-frappe-block="footer_email_1">{{ hugo.Data.blocks.footer_email_1 | default "info@menagetoi.ca" }}</a>
+          <a href="mailto:amelie@menagetoi.ca" data-frappe-block="footer_email_2">{{ hugo.Data.blocks.footer_email_2 | default "amelie@menagetoi.ca" }}</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script>
+    function sync(){ const d = document.documentElement.getAttribute('data-theme')==='dark'; document.getElementById('theme-lbl').textContent = d ? '☀ Clair' : '☾ Sombre'; }
+    function toggleTheme(){ const n = document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'; document.documentElement.setAttribute('data-theme',n); localStorage.setItem('mt-theme',n); sync(); }
+    sync();
+  </script>
+</body>
+</html>

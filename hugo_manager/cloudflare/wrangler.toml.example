@@ -1,0 +1,10 @@
+name = "scheduling-r2-worker"
+main = "scheduling_worker.js"
+compatibility_date = "2025-01-01"
+
+[[r2_buckets]]
+binding = "LEADS_BUCKET"
+bucket_name = "YOUR_R2_BUCKET_NAME"
+
+# Set TURNSTILE_SECRET_KEY via:
+#   npx wrangler secret put TURNSTILE_SECRET_KEY

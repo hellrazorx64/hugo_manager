@@ -1,0 +1,101 @@
+{{ define "main" }}
+  <section style="padding: 2rem 0 3rem; max-width: 760px;">
+    <div class="mono" style="display:inline-flex; align-items:center; gap:0.55rem; font-size:0.78rem; color:#2dd4bf; margin-bottom:1rem;">
+      <span class="node-dot green"></span> MESH TOPOLOGY ACTIVE · 128 ENCRYPTED PEERS · 0.6ms MEDIAN RTT
+    </div>
+    <h1 style="font-size: clamp(2.4rem, 5vw, 3.8rem); line-height: 1.08; margin: 0 0 1rem; letter-spacing: -0.025em;">
+      Zero-Trust Geodesic VPN.<br><span style="color:#2dd4bf;">Built for Autonomous Fleets.</span>
+    </h1>
+    <p style="color:#94a3b8; font-size:1.1rem; margin: 0 0 2rem;">
+      Peer-to-peer WireGuard tunnels, real-time DNS cache inspection, and automated CA rotation — all orchestrated from a single dark-glass control plane.
+    </p>
+    <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+      <a class="btn btn-primary" href="{{ .Site.BaseURL | strings.TrimSuffix "/" }}/docs/quickstart">Deploy Node →</a>
+      <a class="btn btn-outline" href="{{ .Site.BaseURL | strings.TrimSuffix "/" }}/architecture">Explore Architecture</a>
+    </div>
+  </section>
+
+  <!-- Interactive Control Plane Preview (Inspired by your Control Plane Screenshot) -->
+  <section class="panel" style="margin-bottom: 3.5rem; overflow:hidden;">
+    <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); padding:0 1.25rem; background:rgba(0,0,0,0.35); flex-wrap:wrap;">
+      <div style="display:flex; gap:0.25rem;" id="cp-tabs">
+        <button class="cp-tab" data-tab="swarm" onclick="switchTab('swarm')" style="background:none; border:none; border-bottom:2px solid transparent; color:#8b9aa4; padding:0.9rem 1rem; cursor:pointer; font-size:0.84rem; font-family:inherit;">Swarm Configurator</button>
+        <button class="cp-tab" data-tab="deploy" onclick="switchTab('deploy')" style="background:none; border:none; border-bottom:2px solid transparent; color:#8b9aa4; padding:0.9rem 1rem; cursor:pointer; font-size:0.84rem; font-family:inherit;">Deployment</button>
+        <button class="cp-tab active" data-tab="dns" onclick="switchTab('dns')" style="background:none; border:none; border-bottom:2px solid #2dd4bf; color:#fff; padding:0.9rem 1rem; cursor:pointer; font-size:0.84rem; font-family:inherit;">DNS Cache</button>
+        <button class="cp-tab" data-tab="agents" onclick="switchTab('agents')" style="background:none; border:none; border-bottom:2px solid transparent; color:#8b9aa4; padding:0.9rem 1rem; cursor:pointer; font-size:0.84rem; font-family:inherit;">Agent Updates</button>
+      </div>
+      <div class="mono" style="font-size:0.74rem; color:#8b9aa4; display:flex; align-items:center; gap:0.45rem;">
+        <span class="node-dot"></span> LIVE TELEMETRY
+      </div>
+    </div>
+
+    <div style="overflow-x:auto; padding: 0.5rem 0;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.84rem; text-align:left;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border); color:#8b9aa4; font-weight:500;">
+            <th style="padding:0.75rem 1.25rem;">IP</th>
+            <th style="padding:0.75rem 1rem;">Source</th>
+            <th style="padding:0.75rem 1rem;">Requester IP</th>
+            <th style="padding:0.75rem 1rem;">Source Network</th>
+            <th style="padding:0.75rem 1rem;">Node</th>
+            <th style="padding:0.75rem 1rem;">Node IP</th>
+            <th style="padding:0.75rem 1rem;">CA</th>
+            <th style="padding:0.75rem 1.25rem;">Last Seen</th>
+          </tr>
+        </thead>
+        <tbody id="cp-tbody" class="mono" style="font-size:0.8rem;"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Feature Pages from Frappe -->
+  <section>
+    <h2 style="font-size:1.5rem; margin:0 0 1.25rem;">System Modules</h2>
+    <div class="grid">
+      {{ range .Site.RegularPages.ByWeight }}
+        <a href="{{ .RelPermalink | strings.TrimSuffix "/" }}" class="panel" style="padding:1.5rem; text-decoration:none; color:inherit; display:block;">
+          <div class="mono" style="font-size:0.72rem; color:#2dd4bf; text-transform:uppercase; margin-bottom:0.5rem;">{{ .Section }}</div>
+          <h3 style="margin:0 0 0.5rem; font-size:1.18rem; color:#fff;">{{ with .Params.title_html }}{{ . | safeHTML }}{{ else }}{{ .Title }}{{ end }}</h3>
+          <p style="color:#94a3b8; font-size:0.9rem; margin:0 0 1rem;">{{ .RawSummary | default .Summary }}</p>
+          <div>{{ range .Params.tags }}<span class="tag">{{ . }}</span>{{ end }}</div>
+        </a>
+      {{ end }}
+    </div>
+  </section>
+
+  <script>
+    const tabData = {
+      dns: [
+        ['10.88.0.14', 'core-dns', '10.88.1.42', 'eu-central-mesh', 'zurich-edge-01', '10.88.0.1', 'root-ca-v4', '2s ago'],
+        ['10.88.0.29', 'split-horizon', '10.88.2.19', 'us-west-mesh', 'sfo-relay-03', '10.88.0.3', 'root-ca-v4', '5s ago'],
+        ['10.88.4.101', 'k8s-ingress', '10.88.4.8', 'ap-east-mesh', 'kyoto-gw-02', '10.88.0.7', 'root-ca-v4', '11s ago'],
+      ],
+      swarm: [
+        ['10.88.0.0/16', 'policy-acl', 'admin-mesh', 'global-overlay', 'zurich-edge-01', '10.88.0.1', 'ed25519-pq', 'active'],
+        ['10.89.0.0/24', 'exit-node', 'prod-k8s', 'eu-central-mesh', 'frankfurt-02', '10.88.0.9', 'ed25519-pq', 'active'],
+      ],
+      deploy: [
+        ['10.88.5.12', 'systemd', 'ci-runner', 'staging-net', 'nyc-node-08', '10.88.5.12', 'root-ca-v4', 'deployed'],
+        ['10.88.5.44', 'helm-chart', 'argocd', 'prod-k8s', 'tokyo-node-04', '10.88.5.44', 'root-ca-v4', 'deployed'],
+      ],
+      agents: [
+        ['10.88.0.1', 'v2.4.1-pq', 'auto-rollout', 'eu-central-mesh', 'zurich-edge-01', '10.88.0.1', 'verified', 'up-to-date'],
+        ['10.88.0.3', 'v2.4.1-pq', 'auto-rollout', 'us-west-mesh', 'sfo-relay-03', '10.88.0.3', 'verified', 'up-to-date'],
+      ],
+    };
+    function switchTab(key) {
+      document.querySelectorAll('.cp-tab').forEach(b => {
+        const active = b.dataset.tab === key;
+        b.style.color = active ? '#fff' : '#8b9aa4';
+        b.style.borderBottomColor = active ? '#2dd4bf' : 'transparent';
+      });
+      const tbody = document.getElementById('cp-tbody');
+      tbody.innerHTML = (tabData[key] || []).map(row =>
+        `<tr style="border-bottom:1px solid rgba(255,255,255,0.04);">` +
+        row.map((c, idx) => `<td style="padding:0.75rem ${idx===0?'1.25rem':'1rem'}; color:${idx===0?'#2dd4bf':'#cbd5e1'};">${c}</td>`).join('') +
+        `</tr>`
+      ).join('');
+    }
+    switchTab('dns');
+  </script>
+{{ end }}

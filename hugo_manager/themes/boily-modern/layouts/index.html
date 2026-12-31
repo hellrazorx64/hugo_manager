@@ -1,0 +1,162 @@
+{{ define "main" }}
+  <!-- Full-Bleed Sharp Corporate Hero -->
+  <section style="position:relative; min-height: 78vh; display:flex; align-items:center; background: linear-gradient(95deg, rgba(11,31,54,0.94) 0%, rgba(11,31,54,0.82) 52%, rgba(11,31,54,0.45) 100%), url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=85') center/cover no-repeat; color:#fff;">
+    <div class="container" style="padding-top:5rem; padding-bottom:5rem;">
+      <div style="max-width: 680px; border-left: 3px solid #4c8fd6; padding-left: 2rem;">
+        <div class="eyebrow" style="color:#93c5fd;">{{ i18n "hero_pill" }}</div>
+        <h1 style="font-size: clamp(2.4rem, 4.6vw, 3.8rem); font-weight:800; line-height:1.08; letter-spacing:-0.03em; margin:0 0 1.4rem;">
+          {{ i18n "hero_title_1" }} {{ i18n "hero_title_em" }}
+        </h1>
+        <p style="color:#cbd5e1; font-size:1.08rem; margin:0 0 2.25rem; max-width:580px;">
+          {{ i18n "hero_sub" }}
+        </p>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+          <a class="btn btn-solid" href="{{ .Site.Home.RelPermalink | strings.TrimSuffix "/" }}/a-propos/nous-joindre">{{ i18n "cta_consult" }}</a>
+          <a class="btn btn-line" href="#expertises">{{ i18n "cta_services" }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sharp Institutional Key Figures Band (Flush, Zero Radius) -->
+  <section style="background: var(--bg-alt); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <div style="padding:2.25rem 1.5rem; border-right:1px solid var(--border);">
+          <div style="font-size:2.4rem; font-weight:800; color:var(--accent); letter-spacing:-0.03em;">1965</div>
+          <div style="font-size:0.82rem; color:var(--muted); margin-top:0.25rem;">{{ i18n "stat_1" }}</div>
+        </div>
+        <div style="padding:2.25rem 1.5rem; border-right:1px solid var(--border);">
+          <div style="font-size:2.4rem; font-weight:800; color:var(--accent); letter-spacing:-0.03em;">50+</div>
+          <div style="font-size:0.82rem; color:var(--muted); margin-top:0.25rem;">{{ i18n "stat_2" }}</div>
+        </div>
+        <div style="padding:2.25rem 1.5rem; border-right:1px solid var(--border);">
+          <div style="font-size:2.4rem; font-weight:800; color:var(--accent); letter-spacing:-0.03em;">2-EN-1</div>
+          <div style="font-size:0.82rem; color:var(--muted); margin-top:0.25rem;">{{ i18n "stat_3" }}</div>
+        </div>
+        <div style="padding:2.25rem 1.5rem;">
+          <div style="font-size:2.4rem; font-weight:800; color:var(--accent); letter-spacing:-0.03em;">FR · EN · 中文</div>
+          <div style="font-size:0.82rem; color:var(--muted); margin-top:0.25rem;">{{ i18n "stat_4" }}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sharp Hairline Services Matrix (Not a Blog Grid) -->
+  <section id="expertises" style="padding: 5.5rem 0;">
+    <div class="container">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1.25rem; margin-bottom:2.5rem;">
+        <div>
+          <div class="eyebrow">{{ i18n "sec_pill" }}</div>
+          <h2 style="font-size:clamp(1.9rem, 3.2vw, 2.5rem); font-weight:800; letter-spacing:-0.025em; margin:0;">{{ i18n "sec_title" }}</h2>
+        </div>
+        <div style="display:flex;">
+          <button class="theme-btn srv-tab" onclick="filterServices('all', this)" style="border-color:var(--accent); background:var(--accent); color:#fff;">{{ i18n "tab_all" }}</button>
+          <button class="theme-btn srv-tab" onclick="filterServices('comptabilite', this)" style="border-left:none;">{{ i18n "tab_acc" }}</button>
+          <button class="theme-btn srv-tab" onclick="filterServices('legal', this)" style="border-left:none;">{{ i18n "tab_leg" }}</button>
+        </div>
+      </div>
+
+      <div class="hairline-grid">
+        {{ range $idx, $p := (where .Site.RegularPages "Section" "in" (slice "comptabilite" "legal")).ByWeight }}
+          <a href="{{ $p.RelPermalink | strings.TrimSuffix "/" }}" class="hairline-cell srv-item" data-cat="{{ $p.Section }}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+                <span class="eyebrow" style="margin:0;">{{ if eq $p.Section "comptabilite" }}{{ i18n "tab_acc" }}{{ else }}{{ i18n "tab_leg" }}{{ end }}</span>
+                <span style="font-size:0.78rem; font-weight:700; color:var(--muted);">0{{ add $idx 1 }}</span>
+              </div>
+              <h3 style="font-size:1.3rem; font-weight:700; margin:0 0 0.75rem; letter-spacing:-0.015em;">
+                {{ with $p.Params.title_html }}{{ . | safeHTML }}{{ else }}{{ $p.Title }}{{ end }}
+              </h3>
+              <p style="color:var(--muted); font-size:0.93rem; margin:0 0 1.75rem;">{{ $p.RawSummary | default $p.Summary }}</p>
+            </div>
+            <div style="font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent);">
+              {{ i18n "learn_more" }} <span class="cell-arrow"></span>
+            </div>
+          </a>
+        {{ end }}
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Width Split Architectural Band (Groupe Servicas) -->
+  <section style="background: var(--bg-alt); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));">
+      <div style="min-height: 400px; background: url('https://images.unsplash.com/photo-1519178614-68673b201f36?auto=format&fit=crop&w=1400&q=85') center/cover no-repeat;"></div>
+      <div style="padding: 4.5rem clamp(2rem, 5vw, 5rem); display:flex; flex-direction:column; justify-content:center;">
+        <div class="eyebrow">{{ i18n "servicas_pill" }}</div>
+        <h2 style="font-size:clamp(1.8rem, 3vw, 2.4rem); font-weight:800; letter-spacing:-0.025em; margin:0 0 1.25rem; line-height:1.15;">
+          {{ i18n "servicas_title" }}
+        </h2>
+        <p style="color:var(--muted); font-size:1rem; margin:0 0 2rem; max-width:520px;">
+          {{ i18n "servicas_body" }}
+        </p>
+        <div>
+          <a class="btn btn-solid" href="{{ .Site.Home.RelPermalink | strings.TrimSuffix "/" }}/legal">{{ i18n "servicas_cta" }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sharp Minimalist Testimonial Band -->
+  <section style="padding: 5.5rem 0;">
+    <div class="container" style="max-width: 920px;">
+      <div style="border-left: 3px solid var(--accent); padding-left: 2.25rem;">
+        <div class="eyebrow">{{ i18n "test_pill" }}</div>
+        <blockquote id="t-quote" style="font-size: clamp(1.2rem, 2.2vw, 1.55rem); font-weight:500; margin: 0 0 1.5rem; line-height:1.5; color:var(--text);"></blockquote>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <div id="t-author" style="font-weight:700; font-size:0.95rem;"></div>
+            <div id="t-role" style="color:var(--accent); font-size:0.82rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;"></div>
+          </div>
+          <div style="display:flex;">
+            <button class="theme-btn" onclick="stepTestimonial(-1)">{{ i18n "prev" }}</button>
+            <button class="theme-btn" onclick="stepTestimonial(1)" style="border-left:none;">{{ i18n "next" }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function filterServices(cat, btn) {
+      document.querySelectorAll('.srv-tab').forEach(b => {
+        b.style.background = 'transparent'; b.style.color = 'var(--text)'; b.style.borderColor = 'var(--border)';
+      });
+      btn.style.background = 'var(--accent)'; btn.style.color = '#fff'; btn.style.borderColor = 'var(--accent)';
+      document.querySelectorAll('.srv-item').forEach(el => {
+        el.style.display = (cat === 'all' || el.dataset.cat === cat) ? 'flex' : 'none';
+      });
+    }
+    const lang = '{{ .Site.Language.Lang }}';
+    const byLang = {
+      fr: [
+        { q: "« Boily Handfield est notre partenaire d'affaires de confiance depuis des années. Du conseil fiscal aux entreprises à la gestion de contrats juridiques complexes, leur professionnalisme et leur rapidité sont inégalés. »", a: "David Peterson", r: "Propriétaire d'entreprise" },
+        { q: "« Qu'il s'agisse de droit fiscal des sociétés ou de transactions immobilières, nous savons que nous pouvons compter sur leur expertise. »", a: "Marie Carter", r: "Promoteur immobilier" },
+        { q: "« La combinaison de services juridiques et comptables de Boily Handfield est inestimable. Leur équipe multilingue nous a permis de nous développer à l'international. »", a: "Yuan Wei", r: "Investisseur international" },
+      ],
+      en: [
+        { q: "“Boily Handfield has been our trusted business partner for years. From corporate tax strategy to complex legal agreements, their professionalism and responsiveness are unmatched.”", a: "David Peterson", r: "Business Owner" },
+        { q: "“Whether navigating corporate tax law or real estate transactions, we know we can rely on their integrated expertise to guide us through every challenge.”", a: "Marie Carter", r: "Real Estate Developer" },
+        { q: "“The combination of legal and accounting services under one roof is invaluable. Their multilingual team helped us expand internationally with confidence.”", a: "Yuan Wei", r: "International Investor" },
+      ],
+      zh: [
+        { q: "“多年来，Boily Handfield 一直是我们在加拿大最值得信赖的商业伙伴。从企业税务规划到复杂的法律合同，他们的专业度和响应速度无可挑剔。”", a: "David Peterson", r: "企业主" },
+        { q: "“Boily Handfield 将法律与会计服务完美结合，他们的多语种团队帮助我们顺利完成了跨境投资与国际业务拓展。”", a: "Yuan Wei", r: "国际投资者" },
+      ],
+    };
+    const testimonials = byLang[lang] || byLang.fr;
+    let tIdx = 0;
+    function renderTestimonial() {
+      const t = testimonials[tIdx];
+      document.getElementById('t-quote').textContent = t.q;
+      document.getElementById('t-author').textContent = t.a;
+      document.getElementById('t-role').textContent = t.r;
+    }
+    function stepTestimonial(d) {
+      tIdx = (tIdx + d + testimonials.length) % testimonials.length;
+      renderTestimonial();
+    }
+    renderTestimonial();
+  </script>
+{{ end }}

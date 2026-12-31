@@ -1,0 +1,146 @@
+{
+ "actions": [],
+ "autoname": "format:{hugo_site}-{slug}",
+ "creation": "2026-12-16 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "folder_name",
+  "slug",
+  "hugo_site",
+  "column_break_1",
+  "parent_hugo_folder",
+  "is_group",
+  "weight",
+  "section_content",
+  "description",
+  "text_alignment",
+  "content",
+  "lft",
+  "rgt",
+  "old_parent"
+ ],
+ "fields": [
+  {
+   "fieldname": "folder_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Folder Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "slug",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Slug",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hugo_site",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Hugo Site",
+   "options": "Hugo Site",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "parent_hugo_folder",
+   "fieldtype": "Link",
+   "label": "Parent Folder",
+   "options": "Hugo Folder"
+  },
+  {
+   "default": "1",
+   "fieldname": "is_group",
+   "fieldtype": "Check",
+   "label": "Is Group"
+  },
+  {
+   "default": "0",
+   "fieldname": "weight",
+   "fieldtype": "Int",
+   "label": "Weight"
+  },
+  {
+   "fieldname": "section_content",
+   "fieldtype": "Section Break",
+   "label": "Section Index (_index.md)"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "default": "Left",
+   "fieldname": "text_alignment",
+   "fieldtype": "Select",
+   "label": "Text Alignment",
+   "options": "Left\nRight\nCentered\nJustified"
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Markdown Editor",
+   "label": "Intro Content"
+  },
+  {
+   "fieldname": "lft",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Left",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rgt",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Right",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "old_parent",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Old Parent",
+   "options": "Hugo Folder",
+   "read_only": 1
+  }
+ ],
+ "is_tree": 1,
+ "links": [
+  {
+   "link_doctype": "Hugo Publication",
+   "link_fieldname": "hugo_folder"
+  }
+ ],
+ "modified": "2026-12-16 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hugo Manager",
+ "name": "Hugo Folder",
+ "nsm_parent_field": "parent_hugo_folder",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "weight",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "folder_name"
+}

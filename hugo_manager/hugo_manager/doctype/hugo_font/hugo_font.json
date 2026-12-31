@@ -1,0 +1,73 @@
+{
+ "actions": [],
+ "autoname": "field:font_name",
+ "creation": "2026-12-28 00:55:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "font_name",
+  "font_file",
+  "column_break_1",
+  "font_weight",
+  "font_style"
+ ],
+ "fields": [
+  {
+   "fieldname": "font_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Font Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "description": "Upload a .woff2, .woff, .ttf, or .otf font file.",
+   "fieldname": "font_file",
+   "fieldtype": "Attach",
+   "in_list_view": 1,
+   "label": "Font File",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "100 900",
+   "description": "e.g. 400, 700, or '100 900' for variable fonts.",
+   "fieldname": "font_weight",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Font Weight"
+  },
+  {
+   "default": "normal",
+   "fieldname": "font_style",
+   "fieldtype": "Select",
+   "label": "Font Style",
+   "options": "normal\nitalic"
+  }
+ ],
+ "modified": "2026-12-28 00:55:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hugo Manager",
+ "name": "Hugo Font",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

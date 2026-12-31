@@ -1,0 +1,636 @@
+{{ define "main" }}
+<style>
+  /* Living Breathing Ambient Orbs (Subtle, Calming Motion) */
+  .hero-wrap {
+    position: relative;
+    overflow: hidden;
+    padding: 6rem 0 5rem;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 54% 46% 48% 52% / 47% 53% 47% 53%;
+    filter: blur(68px);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, opacity;
+    animation: slowBreathe 14s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  }
+
+  .orb-1 {
+    width: 580px;
+    height: 580px;
+    background: radial-gradient(circle, rgba(53, 94, 80, 0.28) 0%, rgba(53, 94, 80, 0.08) 55%, transparent 100%);
+    top: -210px;
+    left: -170px;
+  }
+
+  .orb-2 {
+    width: 560px;
+    height: 560px;
+    background: radial-gradient(circle, rgba(64, 128, 152, 0.26) 0%, rgba(64, 128, 152, 0.07) 55%, transparent 100%);
+    bottom: -210px;
+    right: -160px;
+    animation-delay: -7s;
+  }
+
+  .orb-3 {
+    width: 460px;
+    height: 460px;
+    background: radial-gradient(circle, rgba(94, 158, 140, 0.22) 0%, transparent 65%);
+    top: -170px;
+    right: -150px;
+    animation-duration: 18s;
+    animation-delay: -3s;
+  }
+
+  .word-breathe {
+    animation: wordBreathe 10s linear infinite alternate;
+  }
+
+  @keyframes wordBreathe {
+    0%   { color: var(--text); }
+    100% { color: var(--sage); }
+  }
+
+  .owner-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .owner-card figcaption {
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease;
+  }
+
+  .owner-card:hover figcaption {
+    transform: translateY(-2px) scale(1.025);
+    box-shadow: 0 18px 40px rgba(30, 42, 37, 0.14);
+  }
+
+  .owner-arrow {
+    flex-shrink: 0;
+    color: var(--sage);
+    opacity: 0;
+    display: inline-flex;
+    align-items: center;
+    transition: opacity 0.35s ease;
+  }
+
+  .owner-card:hover .owner-arrow {
+    opacity: 1;
+    animation: calmDrop 2.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  }
+
+  @keyframes calmDrop {
+    0% {
+      transform: translateY(-3px) scaleY(0.95);
+      opacity: 0;
+    }
+
+    25% {
+      opacity: 0.9;
+    }
+
+    85% {
+      transform: translateY(7px) scaleY(1.22);
+      opacity: 0;
+    }
+
+    100% {
+      transform: translateY(7px) scaleY(1.22);
+      opacity: 0;
+    }
+  }
+
+  @keyframes slowBreathe {
+    0% {
+      transform: translate(0, 0) scale(0.92);
+      opacity: 0.55;
+    }
+
+    38% {
+      transform: translate(14px, -12px) scale(1.14);
+      opacity: 0.95;
+    }
+
+    52% {
+      transform: translate(14px, -12px) scale(1.14);
+      opacity: 0.92;
+    }
+
+    100% {
+      transform: translate(0, 0) scale(0.92);
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes breatheOrb {
+    0% {
+      transform: translate(0, 0) scale(1);
+    }
+
+    100% {
+      transform: translate(24px, -18px) scale(1.12);
+    }
+  }
+
+  /* Interactive Reality / Empathy Selector */
+  .reality-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .reality-btn {
+    text-align: left;
+    padding: 1.25rem 1.35rem;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.25s cubic-bezier(.2, .8, .2, 1);
+    color: var(--text);
+  }
+
+  .reality-btn:hover {
+    border-color: var(--sage);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(30, 42, 37, 0.07);
+  }
+
+  .reality-btn.active {
+    background: var(--sage);
+    color: #fff;
+    border-color: var(--sage);
+    box-shadow: 0 14px 34px rgba(53, 94, 80, 0.28);
+  }
+
+  .reality-btn.active .r-sub {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .r-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+
+  /* Interactive Before/After Visual Calm Slider */
+  .ba-wrap {
+    position: relative;
+    width: 100%;
+    height: 390px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    user-select: none;
+    cursor: ew-resize;
+    box-shadow: 0 24px 60px rgba(30, 42, 37, 0.12);
+  }
+
+  .ba-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .ba-after {
+    clip-path: inset(0 0 0 50%);
+  }
+
+  .ba-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 14px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+
+  .ba-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    color: #1e2a25;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    pointer-events: none;
+  }
+
+  .ba-badge {
+    position: absolute;
+    bottom: 14px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: rgba(16, 23, 21, 0.75);
+    color: #fff;
+    backdrop-filter: blur(6px);
+  }
+
+  /* Expandable In-Place Cards */
+  .exp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  }
+
+  .exp-card:hover {
+    border-color: var(--sage);
+  }
+
+  .exp-card[open] {
+    border-color: var(--sage);
+    box-shadow: 0 20px 50px rgba(30, 42, 37, 0.09);
+  }
+
+  .exp-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 1.85rem 2rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .exp-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .exp-icon {
+    position: relative;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    color: transparent;
+    font-size: 0;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, border-color 0.35s ease;
+  }
+
+  .exp-icon::before,
+  .exp-icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 1.8px;
+    background: var(--sage);
+    transform: translate(-50%, -50%);
+    transition: background 0.35s ease;
+  }
+
+  .exp-icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+
+  .exp-card[open] .exp-icon {
+    transform: rotate(45deg);
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+
+  .exp-card[open] .exp-icon::before,
+  .exp-card[open] .exp-icon::after {
+    background: #fff;
+  }
+
+  .exp-body {
+    padding: 0 2rem 2rem;
+    border-top: 1px solid var(--border);
+    animation: smoothUnfold 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes smoothUnfold {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .exp-body {
+    padding: 0 2rem 2rem;
+    border-top: 1px solid var(--border);
+    animation: fadeSlide 0.28s ease;
+  }
+
+  @keyframes fadeSlide {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .step-num {
+    font-family: 'Fraunces', serif;
+    font-size: 1.65rem;
+    color: var(--clay);
+    font-weight: 600;
+    line-height: 1;
+    min-width: 2.3rem;
+  }
+
+  .trust-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0.55rem 0.9rem;
+    background: var(--bg-sage);
+    border-left: 3px solid var(--sage);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.65s ease, transform 0.65s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+
+<!-- 1. LIVING HERO WITH BREATHING AMBIENT LIGHT + INTERACTIVE BEFORE/AFTER SLIDER -->
+<section class="hero-wrap">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="container"
+    style="position:relative; z-index:2; display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 3.5rem; align-items:center;">
+    <div>
+      <div class="eyebrow" data-frappe-block="hero_eyebrow">{{ hugo.Data.blocks.hero_eyebrow | default "LAVAL · RIVE-NORD · NORD DE MONTRÉAL" }}</div>
+      <h1 style="font-size: clamp(2.5rem, 4.8vw, 3.85rem); line-height: 1.07; margin: 0 0 1.4rem;" data-frappe-block="hero_title">
+        {{ $ht := hugo.Data.blocks.hero_title | default "Reprenez votre souffle. Votre espace peut enfin vous apaiser." }}
+        {{ replace $ht "apaiser" "<span class=\"word-breathe\">apaiser</span>" | safeHTML }}
+      </h1>
+      <p style="font-size: 1.1rem; color: var(--muted); margin: 0 0 1.75rem;" data-frappe-block="hero_subtitle">
+        {{ hugo.Data.blocks.hero_subtitle | default "Désencombrement et organisation résidentielle par Amélie — éducatrice spécialisée diplômée (AEESQ) et organisatrice professionnelle formée (OPC)." }}
+      </p>
+
+      <div
+        style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:0.65rem; margin-bottom: 2rem;">
+        {{ $p1 := hugo.Data.blocks.pill_1 | default "Aucun jugement" }}{{ if ne $p1 "__HIDDEN__" }}<span
+          class="trust-pill" data-frappe-block="pill_1">{{ $p1 }}</span>{{ end }}
+        {{ $p2 := hugo.Data.blocks.pill_2 | default "Aucun dépôt" }}{{ if ne $p2 "__HIDDEN__" }}<span class="trust-pill"
+          data-frappe-block="pill_2">{{ $p2 }}</span>{{ end }}
+        {{ $p3 := hugo.Data.blocks.pill_3 | default "Vous décidez" }}{{ if ne $p3 "__HIDDEN__" }}<span
+          class="trust-pill" data-frappe-block="pill_3">{{ $p3 }}</span>{{ end }}
+        {{ $p4 := hugo.Data.blocks.pill_4 | default "Assurance 2 M$" }}{{ if ne $p4 "__HIDDEN__" }}<span
+          class="trust-pill" data-frappe-block="pill_4">{{ $p4 }}</span>{{ end }}
+      </div>
+
+      <div style="display:flex; gap:0.85rem; flex-wrap:wrap;">
+        <a class="btn btn-sage" style="padding:0.95rem 1.75rem;" href="#contact" data-frappe-block="cta_primary">{{ hugo.Data.blocks.cta_primary | default "Appel découverte gratuit (20 min) →" }}</a>
+        <a class="btn btn-soft" href="#services" data-frappe-block="cta_secondary">{{ hugo.Data.blocks.cta_secondary | default "Voir les services" }}</a>
+      </div>
+    </div>
+
+    <!-- Single Clean Owner Portrait (No dark border, uncropped, lower banner pill, hover zoom + click to #amelie) -->
+    <a href="#a-propos" class="owner-card" style="margin:0 auto; max-width:360px; width:100%;">
+      <figure style="margin:0;">
+        <div style="overflow:hidden; box-shadow:0 20px 50px rgba(30,42,37,0.12);">
+          {{ with .Site.Params.hero_image }}
+          <img src="{{ $.Site.BaseURL | strings.TrimSuffix " /" }}/{{ . }}" alt="Amélie — Ménage-toi, M-toi !"
+            style="width:100%; height:auto; display:block;">
+          {{ else }}
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1000&q=85"
+            alt="Portrait d'Amélie" style="width:100%; height:auto; display:block;">
+          {{ end }}
+        </div>
+        <figcaption
+          style="position:relative; z-index:2; margin:-1.6rem 1.15rem 0; padding:0.9rem 1.2rem; background:var(--surface); border-left:3px solid var(--sage); box-shadow:0 12px 30px rgba(30,42,37,0.1); display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
+          <div>
+            <div style="font-weight:700; font-size:0.95rem; color:var(--text);" data-frappe-block="owner_name">{{ hugo.Data.blocks.owner_name | default "Amélie — Fondatrice de Ménage-toi, M-toi !" }}</div>
+            <div style="font-size:0.82rem; color:var(--muted); margin-top:0.15rem;" data-frappe-block="owner_caption">{{ hugo.Data.blocks.owner_caption | default "Organisatrice professionnelle (OPC) & Éducatrice spécialisée (AEESQ nº 10252) · Laval" }}</div>
+          </div>
+          <span class="owner-arrow" aria-hidden="true">
+            <svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="9" y1="2" x2="9" y2="18" />
+              <polyline points="4 13 9 19 14 13" />
+            </svg>
+          </span>
+        </figcaption>
+      </figure>
+    </a>
+  </div>
+</section>
+
+<!-- 2. À PROPOS / AMÉLIE -->
+<section id="a-propos" class="reveal"
+  style="background: var(--bg-sage); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding: 5rem 0;">
+  <div class="container" style="max-width: 960px; display:grid; gap:1.25rem;">
+    <div>
+      {{ $ap := .Site.GetPage "section" "a-propos" }}
+      <div class="eyebrow" data-frappe-block="amelie_eyebrow">{{ hugo.Data.blocks.amelie_eyebrow | default "QUI VOUS ACCOMPAGNE" }}</div>
+      <h2 style="font-size: clamp(2rem, 3.4vw, 2.6rem); margin:0 0 0.75rem;" data-frappe-block="amelie_title">{{ hugo.Data.blocks.amelie_title | default ($ap.Title | default "Bonjour, je suis Amélie") }}</h2>
+      <p style="color:var(--muted); margin:0 0 0.75rem; max-width:720px;" data-frappe-block="amelie_bio_1">
+        {{ hugo.Data.blocks.amelie_bio_1 | default ($ap.Description | default "Maman à Laval, éducatrice spécialisée diplômée depuis 2012 (AEESQ nº 10252) intervenant auprès des personnes autistes depuis 2009, et organisatrice professionnelle formée par l'OPC (12 + 4 cours).") }}
+      </p>
+      {{ with $ap.Content }}<div class="prose" style="width:100%;">{{ . }}</div>{{ end }}
+    </div>
+    {{ range (where .Site.RegularPages "Section" "a-propos").ByWeight }}
+    <details class="exp-card" data-frappe-doctype="Hugo Publication" data-frappe-doc="{{ .Params.frappe_doc }}">
+      <summary class="exp-summary">
+        <div>
+          <h3 style="margin:0; font-size:1.18rem; color:var(--sage);">{{ with .Params.title_html }}{{ . | safeHTML }}{{ else }}{{ .Title }}{{ end }}</h3>
+          {{ with .RawSummary }}<p style="margin:0.35rem 0 0; color:var(--muted); font-size:0.94rem;">{{ . }}</p>{{ end }}
+        </div>
+        <span class="exp-icon">+</span>
+      </summary>
+      <div class="exp-body prose">{{ .Content }}</div>
+    </details>
+    {{ end }}
+  </div>
+</section>
+
+<!-- HIGH-CONTRAST GREEN QUOTE BAND -->
+<section class="reveal" style="background: var(--sage); color: #f8faf9; padding: 4.25rem 0;">
+  <div class="container" style="max-width: 880px; text-align:center;">
+    <div style="font-size:0.74rem; letter-spacing:0.16em; text-transform:uppercase; opacity:0.8; margin-bottom:0.85rem;"
+      data-frappe-block="quote_eyebrow">{{ hugo.Data.blocks.quote_eyebrow | default "LA PHILOSOPHIE MÉNAGE-TOI, M-TOI !" }}</div>
+    <blockquote class="serif"
+      style="font-size: clamp(1.5rem, 2.9vw, 2.25rem); font-style:italic; margin: 0 0 1rem; line-height:1.32;"
+      data-frappe-block="quote_text">
+      {{ hugo.Data.blocks.quote_text | default "« Vous n'êtes pas là pour être au service de votre intérieur, c'est votre intérieur qui est là pour être à votre service. »" }}
+    </blockquote>
+    <div style="opacity:0.88; font-size:0.95rem;" data-frappe-block="quote_attribution">{{ hugo.Data.blocks.quote_attribution | default "— KC Davis · Aucun diagnostic requis pour travailler ensemble" }}
+    </div>
+  </div>
+</section>
+
+<!-- 3. APPROCHES (Folder Intro + 4 Expandable Publications) -->
+<section id="approches" class="reveal" style="padding: 5rem 0;">
+  <div class="container" style="max-width: 960px; display:grid; gap:1.25rem;">
+    <div>
+      {{ $apr := .Site.GetPage "section" "approches" }}
+      <div class="eyebrow" data-frappe-block="approches_eyebrow">{{ hugo.Data.blocks.approches_eyebrow | default "APPROCHES & ACCOMPAGNEMENT" }}</div>
+      <h2 style="font-size: clamp(2rem, 3.4vw, 2.6rem); margin:0 0 0.75rem;">{{ $apr.Title | default "Approches" }}</h2>
+      {{ with $apr.Description }}<p style="color:var(--muted); margin:0 0 0.75rem;">{{ . }}</p>{{ end }}
+      {{ with $apr.Content }}<div class="prose" style="width:100%;">{{ . }}</div>{{ end }}
+    </div>
+    {{ range (where .Site.RegularPages "Section" "approches").ByWeight }}
+    <details class="exp-card" data-frappe-doctype="Hugo Publication" data-frappe-doc="{{ .Params.frappe_doc }}">
+      <summary class="exp-summary">
+        <div>
+          <h3 style="margin:0; font-size:1.18rem; color:var(--sage);">{{ with .Params.title_html }}{{ . | safeHTML }}{{ else }}{{ .Title }}{{ end }}</h3>
+          {{ with .RawSummary }}<p style="margin:0.35rem 0 0; color:var(--muted); font-size:0.94rem;">{{ . }}</p>{{ end }}
+        </div>
+        <span class="exp-icon">+</span>
+      </summary>
+      <div class="exp-body prose">{{ .Content }}</div>
+    </details>
+    {{ end }}
+  </div>
+</section>
+
+<!-- 3B. INTERACTIVE EMPATHY SELECTOR ("Où en êtes-vous aujourd'hui ?") — Services anchor -->
+<section id="services" class="reveal"
+  style="padding: 4.5rem 0;">
+  <div class="container">
+    <div class="eyebrow" data-frappe-block="real_eyebrow">{{ hugo.Data.blocks.real_eyebrow | default "VOUS N'ÊTES PAS SEUL·E · CLIQUEZ SUR VOTRE RÉALITÉ" }}</div>
+    <h2 style="font-size: clamp(1.9rem, 3.2vw, 2.5rem); margin: 0 0 1.75rem;" data-frappe-block="real_title">{{ hugo.Data.blocks.real_title | default "Où en êtes-vous aujourd'hui ?" }}</h2>
+    <div class="reality-grid" id="reality-grid">
+      <button class="reality-btn active" onclick="pickReality(0, this)">
+        <strong>Neurodivergence</strong>
+        <div class="r-sub">Autisme, TDAH, AuDHD</div>
+      </button>
+      <button class="reality-btn" onclick="pickReality(1, this)">
+        <strong>Épuisement &amp; santé</strong>
+        <div class="r-sub">Burnout, dépression, proche aidant·e</div>
+      </button>
+      <button class="reality-btn" onclick="pickReality(2, this)">
+        <strong>Transition de vie</strong>
+        <div class="r-sub">Deuil, séparation, déménagement</div>
+      </button>
+      <button class="reality-btn" onclick="pickReality(3, this)">
+        <strong>Atelier créatif / TAC</strong>
+        <div class="r-sub">Artistes, accumulation compulsive</div>
+      </button>
+    </div>
+    <div id="reality-response"
+      style="margin-top:1.5rem; padding:1.75rem 2rem; background:var(--surface); border-left:4px solid var(--sage); font-size:1.05rem; color:var(--text);">
+    </div>
+  </div>
+</section>
+
+<!-- 4. EXPANDABLE IN-PLACE SERVICES -->
+<section id="services-list" class="reveal" style="padding: 5.5rem 0;">
+  <div class="container" style="max-width: 960px;">
+    <div class="eyebrow" style="margin-bottom:0.2rem;" data-frappe-block="services_eyebrow">{{ hugo.Data.blocks.services_eyebrow | default "PARCOURS ÉTAPE PAR ÉTAPE · CLIQUEZ POUR DÉPLIER" }}</div>
+    <h2 style="font-size: clamp(2rem, 3.6vw, 2.75rem); margin: 0 0 0.5rem;" data-frappe-block="services_title">{{ hugo.Data.blocks.services_title | default "Un accompagnement clair, à votre rythme" }}</h2>
+    <p style="color:var(--text); font-size:1.05rem; margin: 0 0 0.65rem; max-width:680px;" data-frappe-block="services_lead">{{ hugo.Data.blocks.services_lead | default "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt." }}</p>
+    <p style="color:var(--muted); margin: 0 0 2.25rem; max-width:640px;" data-frappe-block="services_subtitle">
+      {{ hugo.Data.blocks.services_subtitle | default "Cliquez sur chaque service ci-dessous pour lire tous les détails directement sur cette page." }}
+    </p>
+    <div style="display:grid; gap:1rem;">
+      {{ range $idx, $p := (where .Site.RegularPages "Section" "services").ByWeight }}
+      <details class="exp-card" data-frappe-doctype="Hugo Publication" data-frappe-doc="{{ $p.Params.frappe_doc }}" {{ if eq $idx 0 }}open{{ end }}>
+        <summary class="exp-summary">
+          <div style="display:flex; gap:1.25rem; align-items:flex-start;">
+            <span class="step-num">0{{ add $idx 1 }}</span>
+            <div>
+              <h3 style="margin:0 0 0.35rem; font-size:1.35rem; color:var(--text);">
+                {{ with $p.Params.title_html }}{{ . | safeHTML }}{{ else }}{{ $p.Title }}{{ end }}
+              </h3>
+              <p style="margin:0; color:var(--muted); font-size:0.94rem;">{{ $p.RawSummary | default $p.Summary }}</p>
+            </div>
+          </div>
+          <span class="exp-icon">+</span>
+        </summary>
+        <div class="exp-body prose">{{ $p.Content }}</div>
+      </details>
+      {{ end }}
+    </div>
+  </div>
+</section>
+
+<!-- 5. FAQ EXPANDABLE -->
+<section id="faq" class="reveal"
+  style="background: var(--bg-sage); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding: 4.5rem 0;">
+  <div class="container" style="max-width: 960px;">
+    {{ range (where .Site.RegularPages "Section" "faq") }}
+    <details class="exp-card" data-frappe-doctype="Hugo Publication" data-frappe-doc="{{ .Params.frappe_doc }}">
+      <summary class="exp-summary">
+        <div>
+          <div class="eyebrow" style="margin-bottom:0.25rem;" data-frappe-block="faq_eyebrow">{{ hugo.Data.blocks.faq_eyebrow | default "QUESTIONS FRÉQUENTES" }}</div>
+          <h3 style="margin:0; font-size:1.22rem;" data-frappe-block="faq_card_title">{{ hugo.Data.blocks.faq_card_title | default "Territoire, assurances collectives, crédit d'impôt (70+), CIPH & confidentialité" }}</h3>
+        </div>
+        <span class="exp-icon">+</span>
+      </summary>
+      <div class="exp-body prose">{{ .Content }}</div>
+    </details>
+    {{ end }}
+  </div>
+</section>
+
+<!-- 6. CALM DIRECT CONTACT -->
+<section id="contact" class="reveal" style="padding: 5rem 0 2rem;">
+  <div class="container" style="max-width: 960px;">
+    <div style="background: var(--surface); border: 2px solid var(--sage); padding: 3rem 2.5rem;">
+      <div class="eyebrow" data-frappe-block="contact_eyebrow">{{ hugo.Data.blocks.contact_eyebrow | default "PREMIER PAS SANS PRESSION" }}</div>
+      <h2 style="font-size: clamp(1.9rem, 3.2vw, 2.5rem); margin: 0 0 0.75rem;" data-frappe-block="contact_title">{{ hugo.Data.blocks.contact_title | default "Réservez votre appel découverte gratuit (20 min)" }}</h2>
+      <p style="color:var(--muted); max-width:640px; margin:0 0 1.75rem;" data-frappe-block="contact_subtitle">
+        {{ hugo.Data.blocks.contact_subtitle | default "Parlons de votre réalité en toute confidentialité, sans aucun engagement. Psychothérapeutes, ergothérapeutes et intervenant·e·s : je suis également ouverte aux suivis multidisciplinaires." }}
+      </p>
+      <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <a class="btn btn-sage" href="mailto:info@menagetoi.ca">Écrire à info@menagetoi.ca →</a>
+        <a class="btn btn-soft" href="mailto:amelie@menagetoi.ca">amelie@menagetoi.ca</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Interactive Reality Selector
+  const realities = [
+    "« La paresse n'existe pas — le dysfonctionnement exécutif, oui. » Nous co-créons des repères visuels, des routines réalistes et un aménagement adapté à votre cerveau, pas à un magazine.",
+    "Quand l'énergie manque (burnout, dépression, maladie chronique, proche aidant·e), je deviens votre alliée concrète : on avance par petites étapes apaisantes, sans jamais vous bousculer.",
+    "Deuil, séparation, départ des enfants ou déménagement : je vous accompagne avec tact et confidentialité pour trier, honorer vos souvenirs et alléger la charge mentale.",
+    "Formée en arts plastiques et sur le trouble d'accumulation compulsive (Maison Grise de Montréal) : nous redonnons vie à votre atelier ou votre logis, en vous laissant toujours le dernier mot."
+  ];
+  function pickReality(idx, btn) {
+    document.querySelectorAll('.reality-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.getElementById('reality-response').textContent = realities[idx];
+  }
+  pickReality(0, document.querySelector('.reality-btn'));
+
+  // Gentle Scroll Reveals
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+{{ end }}

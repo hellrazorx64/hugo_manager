@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.LanguageCode | default "en" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
+  <link rel="stylesheet" href="{{ "css/scheduling.css" | relURL }}">
+  {{- with .Site.Params.turnstileSiteKey }}
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {{- end }}
+</head>
+<body>
+  <header class="sched-header">
+    <div class="sched-container">
+      <a class="sched-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+      {{- with .Site.Params.tagline }}
+      <p class="sched-tagline">{{ . }}</p>
+      {{- end }}
+    </div>
+  </header>
+
+  <main class="sched-container">
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  <footer class="sched-footer">
+    <div class="sched-container">
+      <small>&copy; {{ now.Year }} {{ .Site.Title }}</small>
+    </div>
+  </footer>
+
+  <script src="{{ "js/scheduling.js" | relURL }}" defer></script>
+</body>
+</html>

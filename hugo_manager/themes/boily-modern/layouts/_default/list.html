@@ -1,0 +1,15 @@
+{{ define "main" }}
+  <section style="margin-bottom:2.25rem;">
+    <div class="pill">{{ .Section }}</div>
+    <h1 style="font-size:clamp(2rem, 4vw, 3rem); margin:0 0 0.65rem;">{{ .Title }}</h1>
+    {{ with .Description }}<p style="color:var(--muted); max-width:680px; margin:0; font-size:1.05rem;">{{ . }}</p>{{ end }}
+  </section>
+  <div class="grid">
+    {{ range .Pages.ByWeight }}
+      <a href="{{ .RelPermalink | strings.TrimSuffix "/" }}" class="card" style="text-decoration:none; color:inherit; display:block;">
+        <h2 style="margin:0 0 0.5rem; font-size:1.3rem;">{{ with .Params.title_html }}{{ . | safeHTML }}{{ else }}{{ .Title }}{{ end }}</h2>
+        <p style="color:var(--muted); font-size:0.94rem; margin:0;">{{ .RawSummary | default .Summary }}</p>
+      </a>
+    {{ end }}
+  </div>
+{{ end }}

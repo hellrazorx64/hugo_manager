@@ -1,0 +1,9 @@
+{{ define "main" }}
+  <article style="max-width:800px; margin:0 auto;">
+    <a href="{{ .Site.BaseURL | strings.TrimSuffix "/" }}/{{ .Section }}" style="color:var(--gold); text-decoration:none; font-weight:600; font-size:0.88rem;">← Retour à {{ .Section }}</a>
+    <h1 style="font-size:clamp(1.9rem, 4vw, 2.8rem); margin:0.75rem 0 1.25rem;">{{ with .Params.title_html }}{{ . | safeHTML }}{{ else }}{{ .Title }}{{ end }}</h1>
+    <div class="card prose" style="padding:2.25rem;">
+      {{ .Content }}
+    </div>
+  </article>
+{{ end }}

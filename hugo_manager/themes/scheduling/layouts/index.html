@@ -1,0 +1,74 @@
+{{ define "main" }}
+<section class="sched-card"
+  id="scheduling-app"
+  data-availability-url="{{ .Site.Params.availabilityUrl | default "/availability.json" }}"
+  data-booking-api="{{ .Site.Params.bookingApiUrl | default "/api/book" }}"
+  data-site-name="{{ .Site.Title }}"
+  data-turnstile-key="{{ .Site.Params.turnstileSiteKey | default "" }}">
+
+  <div class="sched-intro">
+    <h1>{{ .Title | default "Book an Appointment" }}</h1>
+    {{- if .Content }}
+      <div class="sched-content">{{ .Content }}</div>
+    {{- else }}
+      <p>Select a date and time below to reserve your appointment.</p>
+    {{- end }}
+  </div>
+
+  <div id="sched-loading" class="sched-status">Loading available times...</div>
+  <div id="sched-error" class="sched-alert sched-alert-error" hidden></div>
+
+  <div id="sched-picker" class="sched-grid" hidden>
+    <div class="sched-col">
+      <h2>1. Choose a Date</h2>
+      <div id="sched-days" class="sched-days"></div>
+    </div>
+
+    <div class="sched-col">
+      <h2>2. Choose a Time</h2>
+      <div id="sched-slots" class="sched-slots">
+        <p class="sched-muted">Select a date to view open slots.</p>
+      </div>
+    </div>
+  </div>
+
+  <form id="sched-form" class="sched-form" hidden>
+    <h2>3. Your Details</h2>
+    <p id="sched-selected-summary" class="sched-pill"></p>
+
+    <div class="sched-fields">
+      <label>
+        <span>Full Name *</span>
+        <input type="text" name="name" required autocomplete="name" placeholder="Jane Doe">
+      </label>
+      <label>
+        <span>Email *</span>
+        <input type="email" name="email" required autocomplete="email" placeholder="jane@example.com">
+      </label>
+      <label>
+        <span>Phone</span>
+        <input type="tel" name="phone" autocomplete="tel" placeholder="+1 (555) 123-4567">
+      </label>
+      <label class="sched-full">
+        <span>Notes</span>
+        <textarea name="notes" rows="3" placeholder="Anything we should know before we meet?"></textarea>
+      </label>
+    </div>
+
+    {{- with .Site.Params.turnstileSiteKey }}
+    <div class="cf-turnstile" data-sitekey="{{ . }}"></div>
+    {{- end }}
+
+    <button type="submit" id="sched-submit" class="sched-btn-primary">Confirm Reservation</button>
+  </form>
+
+  <div id="sched-confirmation" class="sched-confirm" hidden>
+    <h2>Reservation Received</h2>
+    <p id="sched-confirm-text"></p>
+    <div class="sched-confirm-actions">
+      <a id="sched-gcal-link" class="sched-btn-primary" target="_blank" rel="noopener">Add to Google Calendar</a>
+      <button type="button" id="sched-ics-btn" class="sched-btn-secondary">Download .ics</button>
+    </div>
+  </div>
+</section>
+{{ end }}

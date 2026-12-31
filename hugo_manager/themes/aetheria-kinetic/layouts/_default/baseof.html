@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Language.Locale | default "en-us" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if not .IsHome }}{{ .Title }} — {{ end }}{{ .Site.Title }}</title>
+  {{ with .Description }}<meta name="description" content="{{ . }}">{{ end }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #030712;
+      --surface: rgba(15, 23, 42, 0.58);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --emerald: #34d399;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+    code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Fullscreen Neural Particle Canvas */
+    #neural-canvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      z-index: 0; pointer-events: none;
+    }
+
+    /* Ambient Pointer Aura */
+    #cursor-aura {
+      position: fixed; width: 420px; height: 420px; border-radius: 50%;
+      pointer-events: none; z-index: 1;
+      background: radial-gradient(circle, rgba(56,189,248,0.14) 0%, rgba(167,139,250,0.06) 40%, transparent 70%);
+      transform: translate(-50%, -50%);
+      transition: width 0.25s ease, height 0.25s ease;
+    }
+
+    /* Scroll Progress Beam */
+    #scroll-beam {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--emerald));
+      z-index: 100; box-shadow: 0 0 12px var(--cyan);
+    }
+
+    /* Floating Glass Header */
+    header {
+      position: sticky; top: 14px; z-index: 50;
+      max-width: 1120px; margin: 14px auto 0; padding: 0 1.25rem;
+    }
+    .nav-shell {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 1.4rem; border-radius: 999px;
+      background: rgba(9, 14, 28, 0.72);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-weight: 700; letter-spacing: 0.12em; font-size: 0.95rem;
+      color: var(--text); text-decoration: none;
+    }
+    .pulse-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+    nav { display: flex; gap: 1.5rem; align-items: center; }
+    nav a {
+      color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500;
+      transition: color 0.2s ease; position: relative;
+    }
+    nav a:hover, nav a.active { color: var(--text); }
+    nav a::after {
+      content: ""; position: absolute; left: 0; bottom: -4px; width: 0; height: 1.5px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      transition: width 0.25s ease;
+    }
+    nav a:hover::after, nav a.active::after { width: 100%; }
+
+    /* Main Content Layer */
+    main { position: relative; z-index: 10; max-width: 1120px; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+
+    /* Typography & Buttons */
+    .gradient-text {
+      background: linear-gradient(120deg, #ffffff 0%, #38bdf8 48%, #a78bfa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.8rem 1.5rem; border-radius: 999px; font-weight: 600; font-size: 0.92rem;
+      text-decoration: none; cursor: pointer; border: 1px solid transparent;
+      transition: transform 0.2s cubic-bezier(.2,.8,.2,1), box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1); color: #fff;
+      box-shadow: 0 8px 30px rgba(56,189,248,0.28);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 38px rgba(99,102,241,0.45); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.04); color: var(--text); border-color: var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.09); border-color: rgba(56,189,248,0.5); }
+
+    /* 3D Holographic Glass Cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .holo-card {
+      position: relative; overflow: hidden; border-radius: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      padding: 1.75rem; transform-style: preserve-3d;
+      transition: transform 0.15s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .holo-card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(56,189,248,0.18), transparent 65%);
+      transition: opacity 0.25s ease;
+    }
+    .holo-card:hover { border-color: rgba(56,189,248,0.45); box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    .holo-card:hover::before { opacity: 1; }
+    .tag {
+      display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px;
+      font-size: 0.72rem; letter-spacing: 0.04em; text-transform: uppercase;
+      background: rgba(56,189,248,0.12); color: var(--cyan); border: 1px solid rgba(56,189,248,0.22);
+      margin: 0 0.35rem 0.35rem 0;
+    }
+
+    /* Scroll Reveal */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(.2,.8,.2,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Prose */
+    .prose h2 { font-size: 1.65rem; margin-top: 2.2rem; color: #fff; }
+    .prose h3 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--cyan); }
+    .prose p, .prose li { color: #cbd5e1; font-size: 1.04rem; }
+    .prose strong { color: #fff; }
+    .prose code { background: rgba(56,189,248,0.12); padding: 0.15rem 0.4rem; border-radius: 6px; color: var(--cyan); }
+
+    footer {
+      position: relative; z-index: 10; text-align: center; color: var(--muted);
+      padding: 2.5rem 1rem; border-top: 1px solid var(--border); font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="neural-canvas"></canvas>
+  <div id="cursor-aura"></div>
+  <div id="scroll-beam"></div>
+
+  <header>
+    <div class="nav-shell">
+      <a class="brand" href="{{ .Site.BaseURL | strings.TrimSuffix "/" }}">
+        <span class="pulse-dot"></span>
+        <span>{{ .Site.Title }}</span>
+      </a>
+      <nav>
+        <a href="{{ .Site.BaseURL | strings.TrimSuffix "/" }}" class="{{ if .IsHome }}active{{ end }}">Overview</a>
+        {{ range .Site.Sections.ByWeight }}
+          <a href="{{ .RelPermalink | strings.TrimSuffix "/" }}" class="{{ if eq $.Section .Section }}active{{ end }}">{{ .Title }}</a>
+        {{ end }}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  <footer>
+    <span class="mono">AETHERIA LABS // POST-SILICON SYSTEMS</span> · Managed 100% in Frappe Hugo Manager
+  </footer>
+
+  <script>
+    // 1. Ambient Pointer Aura + 3D Holographic Card Tilt
+    const aura = document.getElementById('cursor-aura');
+    let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    window.addEventListener('pointermove', (e) => {
+      mouse.x = e.clientX; mouse.y = e.clientY;
+      aura.style.left = e.clientX + 'px';
+      aura.style.top = e.clientY + 'px';
+    });
+
+    document.querySelectorAll('.holo-card').forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = e.clientX - r.left, y = e.clientY - r.top;
+        card.style.setProperty('--mx', x + 'px');
+        card.style.setProperty('--my', y + 'px');
+        const rx = ((y / r.height) - 0.5) * -9;
+        const ry = ((x / r.width) - 0.5) * 9;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0) rotateY(0) translateY(0)';
+      });
+    });
+
+    // 2. Scroll Progress Beam & Intersection Reveal
+    const beam = document.getElementById('scroll-beam');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      beam.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+    }, { passive: true });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // 3. 60fps Interactive Neural Particle Mesh
+    const canvas = document.getElementById('neural-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, nodes = [];
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      const count = Math.min(75, Math.floor((W * H) / 18000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45,
+        r: Math.random() * 1.8 + 0.8
+      }));
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function tick() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        const dxm = mouse.x - a.x, dym = mouse.y - a.y;
+        const dm = Math.hypot(dxm, dym);
+        if (dm < 170 && dm > 1) {
+          a.vx += (dxm / dm) * 0.015;
+          a.vy += (dym / dm) * 0.015;
+        }
+        a.vx *= 0.99; a.vy *= 0.99;
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > W) a.vx *= -1;
+        if (a.y < 0 || a.y > H) a.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.fill();
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 135) {
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - d / 135) * 0.22})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</body>
+</html>

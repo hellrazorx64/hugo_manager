@@ -43,7 +43,7 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Event": "public/js/event_booking.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -155,23 +155,13 @@ app_license = "mit"
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"hugo_manager.tasks.all"
-# 	],
-# 	"daily": [
-# 		"hugo_manager.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"hugo_manager.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"hugo_manager.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"hugo_manager.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"cron": {
+		"*/5 * * * *": [
+			"hugo_manager.hugo_manager.doctype.cloud_container.cloud_container.sync_all_active_containers"
+		]
+	}
+}
 
 # Testing
 # -------
@@ -262,3 +252,15 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+page_renderer = [
+	"hugo_manager.hugo_manager.preview_renderer.HugoPreviewRenderer"
+]
+
+scheduler_events = {
+	"cron": {
+		"*/5 * * * *": [
+			"hugo_manager.hugo_manager.scheduler.publish_scheduled_posts"
+		]
+	}
+}

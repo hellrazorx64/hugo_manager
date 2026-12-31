@@ -1,0 +1,62 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 03:19:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "block_key",
+  "content",
+  "font_override",
+  "font_size_pt",
+  "color_override"
+ ],
+ "fields": [
+  {
+   "fieldname": "block_key",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Block Key",
+   "reqd": 1
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Text Content",
+   "reqd": 1
+  },
+  {
+   "description": "Optional font override for this specific block. Leave blank to inherit site/theme default.",
+   "fieldname": "font_override",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Font Override",
+   "options": "Hugo Font"
+  },
+  {
+   "description": "Optional font size in pt (0 = inherit site/theme default).",
+   "fieldname": "font_size_pt",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Font Size (pt)"
+  },
+  {
+   "description": "Optional text color override for this block (leave blank to inherit site/theme default).",
+   "fieldname": "color_override",
+   "fieldtype": "Color",
+   "in_list_view": 1,
+   "label": "Color Override"
+  }
+ ],
+ "istable": 1,
+ "modified": "2026-12-23 03:19:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hugo Manager",
+ "name": "Hugo Text Block",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

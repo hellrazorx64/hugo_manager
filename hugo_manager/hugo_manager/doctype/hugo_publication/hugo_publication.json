@@ -1,0 +1,197 @@
+{
+ "actions": [],
+ "autoname": "format:{hugo_site}-{slug}",
+ "creation": "2026-12-16 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "slug",
+  "hugo_site",
+  "hugo_folder",
+  "column_break_1",
+  "status",
+  "language",
+  "translation_key",
+  "publish_date",
+  "author",
+  "weight",
+  "section_content",
+  "featured_image",
+  "summary",
+  "text_alignment",
+  "content",
+  "section_seo",
+  "meta_description",
+  "tags",
+  "categories",
+  "column_break_2",
+  "seo_score",
+  "preview_url"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1
+  },
+  {
+   "fieldname": "slug",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Slug",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hugo_site",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Hugo Site",
+   "options": "Hugo Site",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hugo_folder",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Folder / Section",
+   "options": "Hugo Folder"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Draft\nScheduled\nPublished"
+  },
+  {
+   "description": "Language code (e.g. fr, en, zh). Leave blank for site default.",
+   "fieldname": "language",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Language"
+  },
+  {
+   "description": "Shared key linking translations of the same page together.",
+   "fieldname": "translation_key",
+   "fieldtype": "Data",
+   "label": "Translation Key"
+  },
+  {
+   "default": "Now",
+   "fieldname": "publish_date",
+   "fieldtype": "Datetime",
+   "label": "Publish Date"
+  },
+  {
+   "default": "__user",
+   "fieldname": "author",
+   "fieldtype": "Link",
+   "label": "Author",
+   "options": "User"
+  },
+  {
+   "default": "0",
+   "fieldname": "weight",
+   "fieldtype": "Int",
+   "label": "Weight"
+  },
+  {
+   "fieldname": "section_content",
+   "fieldtype": "Section Break",
+   "label": "Content"
+  },
+  {
+   "fieldname": "featured_image",
+   "fieldtype": "Attach Image",
+   "label": "Featured Image"
+  },
+  {
+   "fieldname": "summary",
+   "fieldtype": "Small Text",
+   "label": "Summary"
+  },
+  {
+   "default": "Left",
+   "fieldname": "text_alignment",
+   "fieldtype": "Select",
+   "label": "Text Alignment",
+   "options": "Left\nRight\nCentered\nJustified"
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Markdown Editor",
+   "label": "Body (Markdown)"
+  },
+  {
+   "fieldname": "section_seo",
+   "fieldtype": "Section Break",
+   "label": "SEO & Taxonomy"
+  },
+  {
+   "description": "Aim for 120–160 characters for best search snippets.",
+   "fieldname": "meta_description",
+   "fieldtype": "Small Text",
+   "label": "Meta Description"
+  },
+  {
+   "description": "Comma-separated tags (e.g. hugo, frappe, guide)",
+   "fieldname": "tags",
+   "fieldtype": "Data",
+   "label": "Tags"
+  },
+  {
+   "description": "Comma-separated categories",
+   "fieldname": "categories",
+   "fieldtype": "Data",
+   "label": "Categories"
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "seo_score",
+   "fieldtype": "Int",
+   "label": "SEO Health Score (%)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "preview_url",
+   "fieldtype": "Data",
+   "label": "Preview URL",
+   "read_only": 1
+  }
+ ],
+ "image_field": "featured_image",
+ "modified": "2026-12-16 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hugo Manager",
+ "name": "Hugo Publication",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title"
+}

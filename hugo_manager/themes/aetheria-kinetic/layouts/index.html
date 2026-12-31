@@ -1,0 +1,98 @@
+{{ define "main" }}
+  <section class="reveal visible" style="padding: 3rem 0 4rem; text-align: center;">
+    <div class="mono" style="display:inline-flex; align-items:center; gap:0.55rem; padding:0.35rem 0.9rem; border-radius:999px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.25); color:#38bdf8; font-size:0.78rem; margin-bottom:1.5rem;">
+      <span class="pulse-dot"></span> SYSTEMS NOMINAL · 14.2 PFLOPS/W · 298K COHERENCE
+    </div>
+    <h1 class="gradient-text" style="font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.06; margin: 0 auto 1.25rem; max-width: 900px; letter-spacing: -0.03em;">
+      Engineering the Post-Silicon Frontier
+    </h1>
+    <p style="color:#94a3b8; font-size:1.18rem; max-width:660px; margin:0 auto 2.2rem;">
+      Aetheria Labs builds optical matrix processors, non-invasive neural interfaces, and decentralized orbital swarms — designed to operate at the physical limits of light and matter.
+    </p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a class="btn btn-primary" href="{{ .Site.BaseURL | strings.TrimSuffix "/" }}/solutions">Explore Solutions →</a>
+      <a class="btn btn-ghost" href="{{ .Site.BaseURL | strings.TrimSuffix "/" }}/company/contact">Request Hardware Kit</a>
+    </div>
+  </section>
+
+  <!-- Interactive Quantum Coherence Oscilloscope -->
+  <section class="reveal holo-card" style="margin-bottom: 4rem; padding: 1.5rem 1.75rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <div>
+        <div class="mono" style="font-size:0.75rem; color:#38bdf8; letter-spacing:0.1em;">LIVE PHOTONIC TELEMETRY // INTERACTIVE SIMULATION</div>
+        <div style="font-weight:600; font-size:1.1rem;">Waveguide Interference &amp; Spin Coherence</div>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <button class="btn btn-ghost mono" style="padding:0.4rem 0.85rem; font-size:0.78rem;" onclick="setWaveMode(0)">Photonic WDM</button>
+        <button class="btn btn-ghost mono" style="padding:0.4rem 0.85rem; font-size:0.78rem;" onclick="setWaveMode(1)">Neural 1024ch</button>
+        <button class="btn btn-ghost mono" style="padding:0.4rem 0.85rem; font-size:0.78rem;" onclick="setWaveMode(2)">Swarm Sync</button>
+      </div>
+    </div>
+    <canvas id="wave-canvas" style="width:100%; height:150px; display:block; border-radius:12px; background:rgba(2,6,23,0.65); border:1px solid rgba(148,163,184,0.12);"></canvas>
+  </section>
+
+  <!-- Solutions Grid -->
+  <section class="reveal" style="margin-bottom: 4.5rem;">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.5rem;">
+      <h2 style="font-size:1.9rem; margin:0;">Avant-Garde Solutions</h2>
+      <a class="mono" style="color:#38bdf8; font-size:0.85rem; text-decoration:none;" href="{{ .Site.BaseURL | strings.TrimSuffix "/" }}/solutions">VIEW ALL →</a>
+    </div>
+    <div class="grid">
+      {{ range (where .Site.RegularPages "Section" "solutions").ByWeight }}
+        <a href="{{ .RelPermalink | strings.TrimSuffix "/" }}" class="holo-card" style="text-decoration:none; color:inherit; display:block;">
+          <div class="mono" style="font-size:0.72rem; color:#34d399; margin-bottom:0.6rem;">SOLUTION // 0{{ .Weight }}</div>
+          <h3 style="margin:0 0 0.65rem; font-size:1.3rem; color:#fff;">{{ .Title }}</h3>
+          <p style="color:#94a3b8; font-size:0.95rem; margin:0 0 1.25rem;">{{ .RawSummary | default .Summary }}</p>
+          <div>{{ range .Params.tags }}<span class="tag">{{ . }}</span>{{ end }}</div>
+        </a>
+      {{ end }}
+    </div>
+  </section>
+
+  <!-- Research Section -->
+  <section class="reveal">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.5rem;">
+      <h2 style="font-size:1.9rem; margin:0;">Frontier Research</h2>
+      <a class="mono" style="color:#a78bfa; font-size:0.85rem; text-decoration:none;" href="{{ .Site.BaseURL | strings.TrimSuffix "/" }}/research">LAB PAPERS →</a>
+    </div>
+    <div class="grid">
+      {{ range (where .Site.RegularPages "Section" "research").ByWeight }}
+        <a href="{{ .RelPermalink | strings.TrimSuffix "/" }}" class="holo-card" style="text-decoration:none; color:inherit; display:block;">
+          <div class="mono" style="font-size:0.72rem; color:#a78bfa; margin-bottom:0.6rem;">PEER-REVIEWED // {{ .Date.Format "2006" }}</div>
+          <h3 style="margin:0 0 0.65rem; font-size:1.3rem; color:#fff;">{{ .Title }}</h3>
+          <p style="color:#94a3b8; font-size:0.95rem; margin:0;">{{ .RawSummary | default .Summary }}</p>
+        </a>
+      {{ end }}
+    </div>
+  </section>
+
+  <script>
+    let waveMode = 0;
+    function setWaveMode(m) { waveMode = m; }
+    const wc = document.getElementById('wave-canvas');
+    const wctx = wc.getContext('2d');
+    let wt = 0;
+    function drawWave() {
+      const w = wc.width = wc.clientWidth * window.devicePixelRatio;
+      const h = wc.height = wc.clientHeight * window.devicePixelRatio;
+      wctx.clearRect(0, 0, w, h);
+      const colors = ['#38bdf8', '#a78bfa', '#34d399'];
+      for (let k = 0; k < 3; k++) {
+        wctx.beginPath();
+        for (let x = 0; x < w; x += 4) {
+          const nx = x / w;
+          const freq = waveMode === 0 ? (6 + k * 2) : waveMode === 1 ? (12 + k * 4) : (3 + k * 3);
+          const amp = (h * 0.22) * (1 - k * 0.2);
+          const y = h / 2 + Math.sin(nx * Math.PI * freq + wt * (1.2 + k * 0.4)) * amp * Math.cos(nx * Math.PI * 2 - wt * 0.5);
+          if (x === 0) wctx.moveTo(x, y); else wctx.lineTo(x, y);
+        }
+        wctx.strokeStyle = colors[k];
+        wctx.lineWidth = 2 * window.devicePixelRatio;
+        wctx.stroke();
+      }
+      wt += 0.04;
+      requestAnimationFrame(drawWave);
+    }
+    drawWave();
+  </script>
+{{ end }}

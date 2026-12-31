@@ -1,0 +1,7 @@
+name = "Scheduling"
+license = "MIT"
+description = "Clean static Hugo booking & scheduling theme powered by ERPNext + Cloudflare R2 availability.json"
+min_version = "0.110.0"
+
+[author]
+  name = "Hugo Manager"

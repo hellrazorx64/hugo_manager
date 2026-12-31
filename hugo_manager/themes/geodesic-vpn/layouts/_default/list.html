@@ -1,0 +1,16 @@
+{{ define "main" }}
+  <section style="margin-bottom: 2.25rem;">
+    <div class="mono" style="font-size:0.76rem; color:#2dd4bf; text-transform:uppercase; letter-spacing:0.1em;">MODULE // {{ .Section }}</div>
+    <h1 style="font-size:clamp(2rem, 4vw, 3rem); margin:0.4rem 0 0.65rem;">{{ .Title }}</h1>
+    {{ with .Description }}<p style="color:#94a3b8; max-width:680px; margin:0;">{{ . }}</p>{{ end }}
+  </section>
+  <div class="grid">
+    {{ range .Pages.ByWeight }}
+      <a href="{{ .RelPermalink | strings.TrimSuffix "/" }}" class="panel" style="padding:1.5rem; text-decoration:none; color:inherit; display:block;">
+        <h2 style="margin:0 0 0.5rem; font-size:1.25rem; color:#fff;">{{ with .Params.title_html }}{{ . | safeHTML }}{{ else }}{{ .Title }}{{ end }}</h2>
+        <p style="color:#94a3b8; font-size:0.92rem; margin:0 0 1rem;">{{ .RawSummary | default .Summary }}</p>
+        <div>{{ range .Params.tags }}<span class="tag">{{ . }}</span>{{ end }}</div>
+      </a>
+    {{ end }}
+  </div>
+{{ end }}

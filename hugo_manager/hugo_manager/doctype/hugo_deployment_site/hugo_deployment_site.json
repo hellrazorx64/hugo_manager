@@ -1,0 +1,48 @@
+{
+ "actions": [],
+ "creation": "2026-12-21 21:58:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "hugo_site",
+  "mount_path",
+  "include_drafts"
+ ],
+ "fields": [
+  {
+   "fieldname": "hugo_site",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Hugo Site",
+   "options": "Hugo Site",
+   "reqd": 1
+  },
+  {
+   "default": "/",
+   "description": "e.g. / for root, /vpn or /docs for subpaths",
+   "fieldname": "mount_path",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Mount Path",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "include_drafts",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Include Drafts"
+  }
+ ],
+ "istable": 1,
+ "modified": "2026-12-21 21:58:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hugo Manager",
+ "name": "Hugo Deployment Site",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

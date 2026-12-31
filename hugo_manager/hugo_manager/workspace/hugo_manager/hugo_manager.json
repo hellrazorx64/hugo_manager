@@ -1,0 +1,147 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"hdr_shortcuts\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Hugo Manager</b></span>\",\"col\":12}},{\"id\":\"sc_sites\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Hugo Site\",\"col\":3}},{\"id\":\"sc_pubs\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Hugo Publication\",\"col\":3}},{\"id\":\"sc_deploy\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Hugo Deployment\",\"col\":3}},{\"id\":\"sc_cloud\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Cloud Container\",\"col\":3}},{\"id\":\"spacer_1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"hdr_modules\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>All Modules & DocTypes</b></span>\",\"col\":12}},{\"id\":\"card_content\",\"type\":\"card\",\"data\":{\"card_name\":\"Sites & Content\",\"col\":6}},{\"id\":\"card_cloud\",\"type\":\"card\",\"data\":{\"card_name\":\"Deployment & Cloud\",\"col\":6}}]",
+ "creation": "2026-12-30 06:10:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "website",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "Hugo Manager",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sites & Content",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Hugo Site",
+   "link_count": 0,
+   "link_to": "Hugo Site",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Hugo Folder",
+   "link_count": 0,
+   "link_to": "Hugo Folder",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Hugo Publication",
+   "link_count": 0,
+   "link_to": "Hugo Publication",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Hugo Font",
+   "link_count": 0,
+   "link_to": "Hugo Font",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Deployment & Cloud",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Hugo Deployment",
+   "link_count": 0,
+   "link_to": "Hugo Deployment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cloud Container",
+   "link_count": 0,
+   "link_to": "Cloud Container",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Hugo Build Log",
+   "link_count": 0,
+   "link_to": "Hugo Build Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-30 06:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "Hugo Manager",
+ "name": "Hugo Manager",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 25.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Hugo Site",
+   "link_to": "Hugo Site",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Hugo Publication",
+   "link_to": "Hugo Publication",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Hugo Deployment",
+   "link_to": "Hugo Deployment",
+   "type": "DocType"
+  },
+  {
+   "color": "Cyan",
+   "doc_view": "List",
+   "label": "Cloud Container",
+   "link_to": "Cloud Container",
+   "type": "DocType"
+  }
+ ],
+ "title": "Hugo Manager"
+}
