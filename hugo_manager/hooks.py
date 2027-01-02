@@ -11,15 +11,14 @@ app_license = "mit"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "hugo_manager",
-# 		"logo": "/assets/hugo_manager/logo.png",
-# 		"title": "Hugo Manager",
-# 		"route": "/hugo_manager",
-# 		"has_permission": "hugo_manager.api.permission.has_app_permission"
-# 	}
-# ]
+add_to_apps_screen = [
+	{
+		"name": "hugo_manager",
+		"logo": "/assets/hugo_manager/images/hugo_manager_logo.svg",
+		"title": "Hugo Manager",
+		"route": "/app/hugo-manager",
+	}
+]
 
 # Includes in <head>
 # ------------------
