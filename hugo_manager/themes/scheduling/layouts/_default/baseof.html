@@ -1,10 +1,24 @@
 <!DOCTYPE html>
-<html lang="{{ .Site.LanguageCode | default "en" }}">
+<html lang="{{ .Site.LanguageCode | default "fr" }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
   <link rel="stylesheet" href="{{ "css/scheduling.css" | relURL }}">
+  <style>
+    :root {
+      {{- with .Site.Params.bgColor }}--bg: {{ . }};{{ end }}
+      {{- with .Site.Params.cardBg }}--card: {{ . }};{{ end }}
+      {{- with .Site.Params.textColor }}--text: {{ . }};{{ end }}
+      {{- with .Site.Params.mutedColor }}--muted: {{ . }};{{ end }}
+      {{- with .Site.Params.borderColor }}--border: {{ . }};{{ end }}
+      {{- with .Site.Params.primaryColor }}--primary: {{ . }};{{ end }}
+      {{- with .Site.Params.primaryHover }}--primary-hover: {{ . }};{{ end }}
+      {{- with .Site.Params.availBg }}--avail-bg: {{ . }};{{ end }}
+      {{- with .Site.Params.availText }}--avail-text: {{ . }};{{ end }}
+      {{- with .Site.Params.availBorder }}--avail-border: {{ . }};{{ end }}
+    }
+  </style>
   {{- with .Site.Params.turnstileSiteKey }}
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   {{- end }}
@@ -12,7 +26,7 @@
 <body>
   <header class="sched-header">
     <div class="sched-container">
-      <a class="sched-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+      <a class="sched-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Params.brandName | default .Site.Title }}</a>
       {{- with .Site.Params.tagline }}
       <p class="sched-tagline">{{ . }}</p>
       {{- end }}
@@ -25,9 +39,15 @@
 
   <footer class="sched-footer">
     <div class="sched-container">
-      <small>&copy; {{ now.Year }} {{ .Site.Title }}</small>
+      <small>&copy; {{ now.Year }} {{ .Site.Params.copyright | default (.Site.Params.brandName | default .Site.Title) }}</small>
     </div>
   </footer>
+
+  <script>
+    if (window.self !== window.top) {
+      document.querySelectorAll(".sched-header, .sched-footer").forEach(function (el) { el.style.display = "none"; });
+    }
+  </script>
 
   <script src="{{ "js/scheduling.js" | relURL }}" defer></script>
 </body>

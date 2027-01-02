@@ -1,0 +1,7 @@
+name = "Forms"
+license = "MIT"
+description = "Reusable, Markdown-block-editable static Hugo form theme connected to ERPNext Cloud Container Forms + Cloudflare Turnstile"
+min_version = "0.110.0"
+
+[author]
+  name = "Hugo Manager"

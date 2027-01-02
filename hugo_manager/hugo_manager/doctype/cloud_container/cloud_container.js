@@ -24,6 +24,34 @@ function load_determining_values(doctype, fieldname, callback) {
 	});
 }
 
+function apply_grid_autocomplete(grid, cdn, fieldname, values) {
+	if (!grid) return;
+	grid.update_docfield_property(fieldname, "options", values.join("\n"));
+	const grid_row = cdn ? grid.get_row(cdn) : null;
+	if (!grid_row) return;
+	const inline_ctrl = grid_row.on_grid_fields_dict && grid_row.on_grid_fields_dict[fieldname];
+	if (inline_ctrl && inline_ctrl.set_data) {
+		inline_ctrl.set_data(values);
+	}
+	const form_ctrl =
+		grid_row.grid_form &&
+		grid_row.grid_form.fields_dict &&
+		grid_row.grid_form.fields_dict[fieldname];
+	if (form_ctrl && form_ctrl.set_data) {
+		form_ctrl.set_data(values);
+	}
+}
+
+function sync_form_row_determining_values(frm, row) {
+	if (!row) return;
+	const dt = row.target_doctype || "Lead";
+	const fieldname = row.determining_field || "custom_intake_form";
+	load_determining_values(dt, fieldname, (vals) => {
+		const grid = frm.fields_dict.forms && frm.fields_dict.forms.grid;
+		apply_grid_autocomplete(grid, row.name, "determining_value", vals);
+	});
+}
+
 frappe.ui.form.on("Cloud Container", {
 	refresh(frm) {
 		const booking_dt = frm.doc.booking_target_doctype || "Lead";
@@ -42,6 +70,16 @@ frappe.ui.form.on("Cloud Container", {
 				if (frm.fields_dict.booking_determining_value && frm.fields_dict.booking_determining_value.set_data) {
 					frm.fields_dict.booking_determining_value.set_data(vals);
 				}
+			});
+		}
+
+		// Pre-populate determining_value options for existing rows (or default custom_intake_form)
+		if (Array.isArray(frm.doc.forms) && frm.doc.forms.length) {
+			frm.doc.forms.forEach((row) => sync_form_row_determining_values(frm, row));
+		} else {
+			load_determining_values("Lead", "custom_intake_form", (vals) => {
+				const grid = frm.fields_dict.forms && frm.fields_dict.forms.grid;
+				apply_grid_autocomplete(grid, null, "determining_value", vals);
 			});
 		}
 
@@ -110,28 +148,31 @@ frappe.ui.form.on("Cloud Container", {
 });
 
 frappe.ui.form.on("Cloud Container Form", {
+	forms_add(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		sync_form_row_determining_values(frm, row);
+	},
+
+	form_render(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		load_determining_fields(row.target_doctype || "Lead", (fields) => {
+			const grid = frm.fields_dict.forms && frm.fields_dict.forms.grid;
+			apply_grid_autocomplete(grid, cdn, "determining_field", fields);
+		});
+		sync_form_row_determining_values(frm, row);
+	},
+
 	target_doctype(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
 		load_determining_fields(row.target_doctype || "Lead", (fields) => {
 			const grid = frm.fields_dict.forms && frm.fields_dict.forms.grid;
-			if (grid) {
-				grid.update_docfield_property("determining_field", "options", fields.join("\n"));
-			}
+			apply_grid_autocomplete(grid, cdn, "determining_field", fields);
 		});
+		sync_form_row_determining_values(frm, row);
 	},
 
 	determining_field(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
-		load_determining_values(row.target_doctype || "Lead", row.determining_field, (vals) => {
-			const grid = frm.fields_dict.forms && frm.fields_dict.forms.grid;
-			if (grid) {
-				grid.update_docfield_property("determining_value", "options", vals.join("\n"));
-				const grid_row = grid.get_row(cdn);
-				if (grid_row && grid_row.on_grid_fields_dict && grid_row.on_grid_fields_dict.determining_value) {
-					const ctrl = grid_row.on_grid_fields_dict.determining_value;
-					if (ctrl.set_data) ctrl.set_data(vals);
-				}
-			}
-		});
+		sync_form_row_determining_values(frm, row);
 	},
 });

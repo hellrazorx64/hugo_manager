@@ -52,6 +52,10 @@
   "working_hours_start",
   "working_hours_end",
   "working_days",
+  "section_weekly_schedule",
+  "weekly_schedule",
+  "section_off_times",
+  "off_times",
   "tab_form",
   "enable_form",
   "form_pending_prefix",
@@ -342,10 +346,38 @@
   },
   {
    "default": "Mon,Tue,Wed,Thu,Fri",
-   "description": "Comma-separated: Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+   "description": "Comma-separated: Mon,Tue,Wed,Thu,Fri,Sat,Sun (used only when Per-Day Weekly Schedule is empty).",
    "fieldname": "working_days",
    "fieldtype": "Data",
    "label": "Working Days"
+  },
+  {
+   "depends_on": "eval:doc.enable_scheduling",
+   "fieldname": "section_weekly_schedule",
+   "fieldtype": "Section Break",
+   "label": "Per-Day Weekly Schedule (Optional Override)"
+  },
+  {
+   "depends_on": "eval:doc.enable_scheduling",
+   "description": "Define custom start/end hours per day. If rows exist here, only checked days in this table are open.",
+   "fieldname": "weekly_schedule",
+   "fieldtype": "Table",
+   "label": "Weekly Schedule",
+   "options": "Cloud Container Day Schedule"
+  },
+  {
+   "depends_on": "eval:doc.enable_scheduling",
+   "fieldname": "section_off_times",
+   "fieldtype": "Section Break",
+   "label": "Off-Times / Breaks (e.g. Lunch)"
+  },
+  {
+   "depends_on": "eval:doc.enable_scheduling",
+   "description": "Recurring blocked intervals (e.g. Lunch 12:00–13:00 on All Days, or specific weekdays).",
+   "fieldname": "off_times",
+   "fieldtype": "Table",
+   "label": "Off Times",
+   "options": "Cloud Container Off Time"
   },
   {
    "fieldname": "tab_form",

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.LanguageCode | default "fr" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
+  <link rel="stylesheet" href="{{ "css/forms.css" | relURL }}">
+  <style>
+    :root {
+      {{- with .Site.Params.bgColor }}--bg: {{ . }};{{ end }}
+      {{- with .Site.Params.cardBg }}--card: {{ . }};{{ end }}
+      {{- with .Site.Params.textColor }}--text: {{ . }};{{ end }}
+      {{- with .Site.Params.mutedColor }}--muted: {{ . }};{{ end }}
+      {{- with .Site.Params.borderColor }}--border: {{ . }};{{ end }}
+      {{- with .Site.Params.primaryColor }}--primary: {{ . }};{{ end }}
+      {{- with .Site.Params.primaryHover }}--primary-hover: {{ . }};{{ end }}
+    }
+  </style>
+  {{- with .Site.Params.turnstileSiteKey }}
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {{- end }}
+</head>
+<body>
+  <header class="form-header">
+    <div class="form-container">
+      <a class="form-brand" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Params.brandName | default .Site.Title }}</a>
+      {{- with .Site.Params.tagline }}
+      <p class="form-tagline">{{ . }}</p>
+      {{- end }}
+    </div>
+  </header>
+
+  <main class="form-container">
+    {{ block "main" . }}{{ end }}
+  </main>
+
+  <footer class="form-footer">
+    <div class="form-container">
+      <small>&copy; {{ now.Year }} {{ .Site.Params.copyright | default (.Site.Params.brandName | default .Site.Title) }}</small>
+    </div>
+  </footer>
+
+  <script>
+    if (window.self !== window.top) {
+      document.querySelectorAll(".form-header, .form-footer").forEach(function (el) { el.style.display = "none"; });
+    }
+  </script>
+
+  <script src="{{ "js/forms.js" | relURL }}" defer></script>
+</body>
+</html>

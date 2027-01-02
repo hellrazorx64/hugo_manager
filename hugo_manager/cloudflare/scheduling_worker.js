@@ -96,6 +96,7 @@ export default {
           email: body.email || "",
           phone: body.phone || "",
           message: body.message || body.notes || "",
+          fields: body.fields || {},
           site: body.site || "",
         }),
         { httpMetadata: { contentType: "application/json" } }

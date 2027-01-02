@@ -1,0 +1,245 @@
+{{- $blocks := hugo.Data.blocks | default dict -}}
+{{- $formKey := .Params.formKey | default .Site.Params.formKey | default (urlize .Site.Title) -}}
+{{- $formApiBase := .Params.formApiUrl | default .Site.Params.formApiUrl | default "/api/form" -}}
+{{- $privacyUrl := .Params.privacyUrl | default .Site.Params.privacyUrl | default "/politique-de-confidentialite" -}}
+{{- $returnUrl := .Params.returnUrl | default .Site.Params.returnUrl | default "" -}}
+{{- $turnstileKey := .Params.turnstileSiteKey | default .Site.Params.turnstileSiteKey | default "" -}}
+
+{{- $titleText := index $blocks "form_title" | default .Site.Title -}}
+{{- $introText := index $blocks "form_intro" | default "" -}}
+{{- $submitLabel := index $blocks "form_submit_label" | default "Envoyer" -}}
+{{- $confirmTitle := index $blocks "form_confirm_title" | default "Merci !" -}}
+{{- $confirmMessage := index $blocks "form_confirm_message" | default "Votre message a bien été envoyé." -}}
+{{- $returnLabel := index $blocks "form_return_label" | default "Retourner sur le site" -}}
+
+{{- $pages := .Site.RegularPages.ByWeight -}}
+
+<section class="form-card"
+  id="hugo-form-app"
+  data-form-key="{{ $formKey }}"
+  data-form-api="{{ $formApiBase }}"
+  data-site-name="{{ .Site.Title }}"
+  data-privacy-url="{{ $privacyUrl }}"
+  data-return-url="{{ $returnUrl }}"
+  data-turnstile-key="{{ $turnstileKey }}">
+
+  <div class="form-intro">
+    <h1 data-frappe-block="form_title">{{ $titleText | markdownify }}</h1>
+    {{- if $introText }}
+      <div class="form-intro-md" data-frappe-block="form_intro">{{ $introText | markdownify }}</div>
+    {{- else if .Content }}
+      <div class="form-intro-md" data-frappe-block="form_intro">{{ .Content }}</div>
+    {{- end }}
+  </div>
+
+  <div id="hugo-form-error" class="form-alert form-alert-error" hidden></div>
+
+  {{- if eq (len $pages) 0 -}}
+    <div class="form-markdown-block" style="padding:1.25rem;border:1px dashed var(--border);border-radius:10px;">
+      <p><strong>Aucun bloc de formulaire configuré.</strong></p>
+      <p>Ajoutez des <em>Hugo Publications</em> (blocs Markdown) à ce site pour construire votre formulaire.</p>
+    </div>
+  {{- else -}}
+  <form id="hugo-dynamic-form" class="form-body" novalidate>
+    <div class="form-fields">
+      {{- range $idx, $p := $pages -}}
+        {{- $tags := slice -}}
+        {{- range ($p.Params.tags | default slice) -}}
+          {{- $tags = $tags | append (lower (strings.TrimSpace .)) -}}
+        {{- end -}}
+
+        {{- $ftype := "text" -}}
+        {{- if in $tags "markdown" -}}{{- $ftype = "markdown" -}}
+        {{- else if in $tags "textarea" -}}{{- $ftype = "textarea" -}}
+        {{- else if in $tags "radio" -}}{{- $ftype = "radio" -}}
+        {{- else if in $tags "checkbox_group" -}}{{- $ftype = "checkbox_group" -}}
+        {{- else if in $tags "checkbox" -}}{{- $ftype = "checkbox_group" -}}
+        {{- else if in $tags "select" -}}{{- $ftype = "select" -}}
+        {{- else if in $tags "email" -}}{{- $ftype = "email" -}}
+        {{- else if in $tags "tel" -}}{{- $ftype = "tel" -}}
+        {{- else if in $tags "phone" -}}{{- $ftype = "tel" -}}
+        {{- else if in $tags "url" -}}{{- $ftype = "url" -}}
+        {{- end -}}
+
+        {{- $req := in $tags "required" -}}
+        {{- $width := "full" -}}
+        {{- if in $tags "half" -}}{{- $width = "half" -}}{{- end -}}
+
+        {{- $fname := $p.File.ContentBaseName -}}
+        {{- if eq $fname "index" -}}{{- $fname = path.Base (path.Dir $p.File.Path) -}}{{- end -}}
+        {{- $label := $p.Title -}}
+        {{- $placeholder := $p.Params.summary | default "" -}}
+        {{- $docAttr := $p.Params.frappe_doc | default "" -}}
+
+        {{- /* Parse Markdown bullet list lines (- Option or * Option) for radio/checkbox/select */ -}}
+        {{- $options := slice -}}
+        {{- range split $p.RawContent "\n" -}}
+          {{- $line := strings.TrimSpace . -}}
+          {{- if or (hasPrefix $line "- ") (hasPrefix $line "* ") -}}
+            {{- $opt := strings.TrimSpace (substr $line 2) -}}
+            {{- if $opt -}}{{- $options = $options | append $opt -}}{{- end -}}
+          {{- end -}}
+        {{- end -}}
+
+        {{- if eq $ftype "markdown" -}}
+          <div class="form-field form-field-full form-markdown-block"{{ with $docAttr }} data-frappe-doc="{{ . }}" data-frappe-doctype="Hugo Publication"{{ end }}>
+            {{ $p.Content }}
+          </div>
+
+        {{- else if eq $ftype "radio" -}}
+          <fieldset class="form-field form-field-{{ $width }} form-fieldset" data-field-name="{{ $fname }}" data-field-label="{{ $label }}"{{ if $req }} data-required="true"{{ end }}{{ with $docAttr }} data-frappe-doc="{{ . }}" data-frappe-doctype="Hugo Publication"{{ end }}>
+            <legend>
+              {{ $label | markdownify }}{{ if $req }} <span class="form-req" aria-hidden="true">*</span>{{ end }}
+            </legend>
+            <div class="form-choice-list">
+              {{- range $oidx, $opt := $options -}}
+                <label class="form-choice-item">
+                  <input type="radio" name="{{ $fname }}" value="{{ $opt }}"{{ if and $req (eq $oidx 0) }} required{{ end }}>
+                  <span>{{ $opt | markdownify }}</span>
+                </label>
+              {{- end -}}
+            </div>
+          </fieldset>
+
+        {{- else if eq $ftype "checkbox_group" -}}
+          <fieldset class="form-field form-field-{{ $width }} form-fieldset" data-field-name="{{ $fname }}" data-field-label="{{ $label }}"{{ if $req }} data-required="true"{{ end }}{{ with $docAttr }} data-frappe-doc="{{ . }}" data-frappe-doctype="Hugo Publication"{{ end }}>
+            <legend>
+              {{ $label | markdownify }}{{ if $req }} <span class="form-req" aria-hidden="true">*</span>{{ end }}
+            </legend>
+            <div class="form-choice-list form-choice-grid">
+              {{- range $opt := $options -}}
+                <label class="form-choice-item">
+                  <input type="checkbox" name="{{ $fname }}" value="{{ $opt }}">
+                  <span>{{ $opt | markdownify }}</span>
+                </label>
+              {{- end -}}
+            </div>
+          </fieldset>
+
+        {{- else if eq $ftype "select" -}}
+          <label class="form-field form-field-{{ $width }}" data-field-name="{{ $fname }}" data-field-label="{{ $label }}"{{ with $docAttr }} data-frappe-doc="{{ . }}" data-frappe-doctype="Hugo Publication"{{ end }}>
+            <span class="form-label-text">
+              {{ $label | markdownify }}{{ if $req }} <span class="form-req" aria-hidden="true">*</span>{{ end }}
+            </span>
+            <select name="{{ $fname }}"{{ if $req }} required{{ end }}>
+              <option value="">{{ $placeholder | default "Sélectionner une option…" }}</option>
+              {{- range $opt := $options -}}
+                <option value="{{ $opt }}">{{ $opt }}</option>
+              {{- end -}}
+            </select>
+          </label>
+
+        {{- else if eq $ftype "textarea" -}}
+          <label class="form-field form-field-{{ $width }}" data-field-name="{{ $fname }}" data-field-label="{{ $label }}"{{ with $docAttr }} data-frappe-doc="{{ . }}" data-frappe-doctype="Hugo Publication"{{ end }}>
+            <span class="form-label-text">
+              {{ $label | markdownify }}{{ if $req }} <span class="form-req" aria-hidden="true">*</span>{{ end }}
+            </span>
+            <textarea name="{{ $fname }}" rows="5"{{ if $placeholder }} placeholder="{{ $placeholder }}"{{ end }}{{ if $req }} required{{ end }}></textarea>
+          </label>
+
+        {{- else -}}
+          <label class="form-field form-field-{{ $width }}" data-field-name="{{ $fname }}" data-field-label="{{ $label }}"{{ with $docAttr }} data-frappe-doc="{{ . }}" data-frappe-doctype="Hugo Publication"{{ end }}>
+            <span class="form-label-text">
+              {{ $label | markdownify }}{{ if $req }} <span class="form-req" aria-hidden="true">*</span>{{ end }}
+            </span>
+            <input
+              type="{{ $ftype }}"
+              name="{{ $fname }}"
+              {{- if eq $ftype "tel" }} inputmode="numeric" maxlength="14" data-phone-mask="true"{{ end -}}
+              {{- if $placeholder }} placeholder="{{ $placeholder }}"{{ end -}}
+              {{- if $req }} required{{ end -}}
+              autocomplete="off">
+          </label>
+        {{- end -}}
+      {{- end -}}
+    </div>
+
+    <div class="form-verify-row">
+      {{- with $turnstileKey }}
+      <div class="cf-turnstile" data-sitekey="{{ . }}" data-language="fr" data-theme="light"></div>
+      {{- end }}
+
+      <label class="form-privacy-check">
+        <input type="checkbox" id="hugo-form-privacy" name="privacy_accepted" required>
+        <span data-frappe-block="form_privacy_text">
+          {{- with index $blocks "form_privacy_text" -}}
+            {{ . | markdownify }}
+          {{- else -}}
+            J'ai lu et j'accepte la <a href="{{ $privacyUrl }}" target="_blank" rel="noopener">Politique de confidentialité</a>.
+          {{- end -}}
+        </span>
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" id="hugo-form-submit" class="form-btn-primary" data-frappe-block="form_submit_label">
+        {{ $submitLabel }}
+      </button>
+    </div>
+  </form>
+  {{- end -}}
+
+  <div id="hugo-form-confirmation" class="form-confirm" hidden>
+    <h2 data-frappe-block="form_confirm_title">{{ $confirmTitle | markdownify }}</h2>
+    <div id="hugo-form-confirm-text" class="form-confirm-text" data-frappe-block="form_confirm_message">
+      {{ $confirmMessage | markdownify }}
+    </div>
+    {{- if $returnUrl }}
+    <div class="form-confirm-actions">
+      <button type="button" id="hugo-form-return-btn" class="form-btn-primary" data-frappe-block="form_return_label">
+        {{ $returnLabel }}
+      </button>
+    </div>
+    {{- end }}
+  </div>
+</section>
+
+<div id="privacy-modal" style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this) closePrivacyModal();">
+  <div style="position:relative; width:100%; max-width:860px; height:min(86vh, 760px); background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.3);">
+    <button type="button" onclick="closePrivacyModal()" aria-label="Fermer" style="position:absolute; top:10px; right:12px; z-index:2; width:36px; height:36px; border-radius:999px; border:1px solid #e2e8f0; background:#fff; color:#182126; font-size:1.35rem; line-height:1; cursor:pointer;">&times;</button>
+    <iframe id="privacy-iframe" src="" title="Politique de confidentialité" style="width:100%; height:100%; border:0; overflow:auto;"></iframe>
+  </div>
+</div>
+<script>
+  (function() {
+    function resolvePrivacyUrl(href) {
+      if (href && href.indexOf('/politique-de-confidentialite') !== -1 && window.location.pathname.indexOf('/hugo-preview/') === 0 && href.indexOf('/hugo-preview/') === -1) {
+        return '/hugo-preview/menages-toi/politique-de-confidentialite/';
+      }
+      return href;
+    }
+    window.openPrivacyModal = function(url) {
+      var modal = document.getElementById('privacy-modal');
+      var iframe = document.getElementById('privacy-iframe');
+      if (!modal || !iframe) return;
+      iframe.src = resolvePrivacyUrl(url);
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    };
+    window.closePrivacyModal = function() {
+      var modal = document.getElementById('privacy-modal');
+      var iframe = document.getElementById('privacy-iframe');
+      if (!modal || !iframe) return;
+      modal.style.display = 'none';
+      iframe.src = '';
+      document.body.style.overflow = '';
+    };
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="politique-de-confidentialite"]') : null;
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.openPrivacyModal(a.getAttribute('href'));
+    });
+    window.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') window.closePrivacyModal();
+    });
+    document.addEventListener('change', function(e) {
+      var field = e.target && e.target.closest ? e.target.closest('[data-field-name="callback_preference"]') : null;
+      if (!field) return;
+      setTimeout(function() {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+      }, 60);
+    });
+  })();
+</script>

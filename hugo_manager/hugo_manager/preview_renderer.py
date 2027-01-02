@@ -15,9 +15,11 @@ DEV_OVERLAY_SNIPPET = """
     padding: 7px 14px; font-family: system-ui, -apple-system, sans-serif;
     font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
     border: 1.5px solid #0f172a; background: #ffffff; color: #0f172a;
-    cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
-    transition: all 0.2s ease;
+    cursor: grab; touch-action: none; user-select: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
+  #hm-dev-toggle:active { cursor: grabbing; }
   #hm-dev-toggle.hm-on {
     background: #ef4444; color: #ffffff; border-color: #ef4444;
     box-shadow: 0 0 0 3px rgba(239,68,68,0.25), 0 6px 20px rgba(0,0,0,0.25);
@@ -56,8 +58,64 @@ DEV_OVERLAY_SNIPPET = """
     if (!active) tip.style.display = "none";
   }
 
+  // Make DEV toggle freely draggable (mouse + touch) and persist position
+  let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+  function clampPos(x, y) {
+    const maxX = Math.max(8, window.innerWidth - btn.offsetWidth - 8);
+    const maxY = Math.max(8, window.innerHeight - btn.offsetHeight - 8);
+    return [Math.min(Math.max(8, x), maxX), Math.min(Math.max(8, y), maxY)];
+  }
+  function applyPos(x, y) {
+    const [cx, cy] = clampPos(x, y);
+    btn.style.left = cx + "px";
+    btn.style.top = cy + "px";
+    btn.style.right = "auto";
+    btn.style.bottom = "auto";
+    return [cx, cy];
+  }
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("hm-dev-pos") || "null");
+    if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
+      applyPos(saved.x, saved.y);
+    }
+  } catch (e) {}
+
+  btn.addEventListener("pointerdown", (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    dragging = true;
+    moved = false;
+    const rect = btn.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    origLeft = rect.left;
+    origTop = rect.top;
+    if (btn.setPointerCapture) btn.setPointerCapture(e.pointerId);
+  });
+  btn.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!moved && Math.hypot(dx, dy) > 4) moved = true;
+    if (moved) applyPos(origLeft + dx, origTop + dy);
+  });
+  btn.addEventListener("pointerup", (e) => {
+    if (!dragging) return;
+    dragging = false;
+    if (btn.releasePointerCapture) { try { btn.releasePointerCapture(e.pointerId); } catch (err) {} }
+    if (moved) {
+      const rect = btn.getBoundingClientRect();
+      sessionStorage.setItem("hm-dev-pos", JSON.stringify({ x: Math.round(rect.left), y: Math.round(rect.top) }));
+    }
+  });
+  window.addEventListener("resize", () => {
+    if (btn.style.left && btn.style.top) {
+      applyPos(parseFloat(btn.style.left), parseFloat(btn.style.top));
+    }
+  });
+
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (moved) { moved = false; return; }
     active = !active;
     sessionStorage.setItem("hm-dev-mode", active ? "1" : "0");
     syncUI();

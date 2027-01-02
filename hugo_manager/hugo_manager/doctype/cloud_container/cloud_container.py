@@ -185,31 +185,76 @@ class CloudContainer(Document):
 			else:
 				busy_ranges.append((s - buffer_td, e + buffer_td))
 
+		# Build per-weekday open windows: weekday_int -> list of (start_time, end_time)
+		def _parse_hm(val, fallback):
+			try:
+				h, m = [int(x) for x in (val or fallback).strip().split(":")[:2]]
+				return datetime.time(h, m)
+			except Exception:
+				h, m = [int(x) for x in fallback.split(":")]
+				return datetime.time(h, m)
+
+		weekly_rows = getattr(self, "weekly_schedule", None) or []
+		day_windows = {}
+		if weekly_rows:
+			for row in weekly_rows:
+				if not row.enabled:
+					continue
+				wd = DAY_MAP.get((row.day_of_week or "").strip().lower()[:3])
+				if wd is not None:
+					day_windows.setdefault(wd, []).append(
+						(_parse_hm(row.start_time, "09:00"), _parse_hm(row.end_time, "17:00"))
+					)
+		else:
+			default_start = _parse_hm(self.working_hours_start, "09:00")
+			default_end = _parse_hm(self.working_hours_end, "17:00")
+			for d in (self.working_days or "Mon,Tue,Wed,Thu,Fri").split(","):
+				wd = DAY_MAP.get(d.strip().lower()[:3])
+				if wd is not None:
+					day_windows.setdefault(wd, []).append((default_start, default_end))
+
+		# Build recurring off-time blocks: list of (weekday_or_None, start_time, end_time)
+		off_blocks = []
+		for row in getattr(self, "off_times", None) or []:
+			d_str = (row.day_of_week or "All Days").strip().lower()
+			wd = None if d_str.startswith("all") else DAY_MAP.get(d_str[:3])
+			off_blocks.append((wd, _parse_hm(row.start_time, "12:00"), _parse_hm(row.end_time, "13:00")))
+
 		days_output = []
 		today = now.date()
 		for offset in range(lookahead):
 			day = today + datetime.timedelta(days=offset)
-			if day.weekday() not in allowed_days:
+			wd = day.weekday()
+			windows = day_windows.get(wd)
+			if not windows:
 				continue
 
-			cursor = datetime.datetime.combine(day, datetime.time(start_h, start_m))
-			day_end = datetime.datetime.combine(day, datetime.time(end_h, end_m))
-			slots = []
+			day_off_ranges = [
+				(datetime.datetime.combine(day, o_start), datetime.datetime.combine(day, o_end))
+				for o_wd, o_start, o_end in off_blocks
+				if o_wd is None or o_wd == wd
+			]
 
-			while cursor + datetime.timedelta(minutes=duration) <= day_end:
-				slot_end = cursor + datetime.timedelta(minutes=duration)
-				if cursor > now + datetime.timedelta(minutes=30):
-					overlaps = any(cursor < b_end and slot_end > b_start for b_start, b_end in busy_ranges)
-					if not overlaps:
-						slots.append(
-							{
-								"start": cursor.strftime("%H:%M"),
-								"end": slot_end.strftime("%H:%M"),
-								"iso_start": cursor.isoformat(),
-								"iso_end": slot_end.isoformat(),
-							}
-						)
-				cursor = cursor + datetime.timedelta(minutes=step)
+			slots = []
+			for w_start, w_end in windows:
+				cursor = datetime.datetime.combine(day, w_start)
+				window_end_dt = datetime.datetime.combine(day, w_end)
+
+				while cursor + datetime.timedelta(minutes=duration) <= window_end_dt:
+					slot_end = cursor + datetime.timedelta(minutes=duration)
+					if cursor > now + datetime.timedelta(minutes=30):
+						overlaps_event = any(cursor < b_end and slot_end > b_start for b_start, b_end in busy_ranges)
+						overlaps_off = any(cursor < o_end and slot_end > o_start for o_start, o_end in day_off_ranges)
+						if not overlaps_event and not overlaps_off:
+							slots.append(
+								{
+									"start": cursor.strftime("%H:%M"),
+									"end": slot_end.strftime("%H:%M"),
+									"iso_start": cursor.isoformat(),
+									"iso_end": slot_end.isoformat(),
+								}
+							)
+					cursor = cursor + datetime.timedelta(minutes=step)
 
 			if slots:
 				days_output.append({"date": day.isoformat(), "slots": slots})

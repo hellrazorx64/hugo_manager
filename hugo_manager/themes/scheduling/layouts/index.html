@@ -4,71 +4,132 @@
   data-availability-url="{{ .Site.Params.availabilityUrl | default "/availability.json" }}"
   data-booking-api="{{ .Site.Params.bookingApiUrl | default "/api/book" }}"
   data-site-name="{{ .Site.Title }}"
+  data-privacy-url="{{ .Site.Params.privacyUrl | default "/politique-de-confidentialite" }}"
+  data-return-url="{{ .Site.Params.returnUrl | default "" }}"
   data-turnstile-key="{{ .Site.Params.turnstileSiteKey | default "" }}">
 
   <div class="sched-intro">
-    <h1>{{ .Title | default "Book an Appointment" }}</h1>
-    {{- if .Content }}
-      <div class="sched-content">{{ .Content }}</div>
-    {{- else }}
-      <p>Select a date and time below to reserve your appointment.</p>
-    {{- end }}
+    <h1>Réservation d'un appel découverte</h1>
+    <p>Choisissez la date et l'heure souhaitée</p>
   </div>
 
-  <div id="sched-loading" class="sched-status">Loading available times...</div>
+  <div id="sched-loading" class="sched-status">Chargement des disponibilités...</div>
   <div id="sched-error" class="sched-alert sched-alert-error" hidden></div>
 
   <div id="sched-picker" class="sched-grid" hidden>
     <div class="sched-col">
-      <h2>1. Choose a Date</h2>
-      <div id="sched-days" class="sched-days"></div>
+      <div class="sched-cal-header">
+        <button type="button" id="sched-prev-month" class="sched-cal-nav" aria-label="Mois précédent">&lsaquo;</button>
+        <div id="sched-month-label" class="sched-month-label"></div>
+        <button type="button" id="sched-next-month" class="sched-cal-nav" aria-label="Mois suivant">&rsaquo;</button>
+      </div>
+      <div class="sched-cal-weekdays">
+        <span>Dim</span><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span>
+      </div>
+      <div id="sched-calendar" class="sched-cal-grid"></div>
+      <div class="sched-cal-legend">
+        <span class="sched-legend-item"><i class="sched-dot sched-dot-avail"></i> Disponible</span>
+        <span class="sched-legend-item"><i class="sched-dot sched-dot-selected"></i> Sélectionné</span>
+      </div>
     </div>
 
     <div class="sched-col">
-      <h2>2. Choose a Time</h2>
+      <h2 id="sched-slots-title">Heures disponibles</h2>
       <div id="sched-slots" class="sched-slots">
-        <p class="sched-muted">Select a date to view open slots.</p>
+        <p class="sched-muted">Sélectionnez une date disponible dans le calendrier.</p>
       </div>
     </div>
   </div>
 
   <form id="sched-form" class="sched-form" hidden>
-    <h2>3. Your Details</h2>
     <p id="sched-selected-summary" class="sched-pill"></p>
 
     <div class="sched-fields">
       <label>
-        <span>Full Name *</span>
-        <input type="text" name="name" required autocomplete="name" placeholder="Jane Doe">
+        <span>Nom complet *</span>
+        <input type="text" name="name" required autocomplete="off">
       </label>
       <label>
-        <span>Email *</span>
-        <input type="email" name="email" required autocomplete="email" placeholder="jane@example.com">
+        <span>Adresse courriel *</span>
+        <input type="email" name="email" required autocomplete="off">
+      </label>
+
+      <label>
+        <span>Je veux que la rencontre se déroule par :</span>
+        <select name="meeting_mode" id="sched-meeting-mode">
+          <option value="Visioconférence" selected>Visioconférence</option>
+          <option value="Téléphone">Téléphone</option>
+        </select>
       </label>
       <label>
-        <span>Phone</span>
-        <input type="tel" name="phone" autocomplete="tel" placeholder="+1 (555) 123-4567">
-      </label>
-      <label class="sched-full">
-        <span>Notes</span>
-        <textarea name="notes" rows="3" placeholder="Anything we should know before we meet?"></textarea>
+        <span id="sched-phone-label">Numéro de téléphone</span>
+        <input type="tel" name="phone" id="sched-phone" inputmode="numeric" maxlength="14" placeholder="(555)-555-5555" autocomplete="off">
       </label>
     </div>
 
-    {{- with .Site.Params.turnstileSiteKey }}
-    <div class="cf-turnstile" data-sitekey="{{ . }}"></div>
-    {{- end }}
+    <div class="sched-verify-row">
+      {{- with .Site.Params.turnstileSiteKey }}
+      <div class="cf-turnstile" data-sitekey="{{ . }}" data-language="fr" data-theme="light"></div>
+      {{- end }}
 
-    <button type="submit" id="sched-submit" class="sched-btn-primary">Confirm Reservation</button>
+      <label class="sched-privacy-check">
+        <input type="checkbox" id="sched-privacy" name="privacy_accepted" required>
+        <span>Je comprends et j'accepte la <a href="{{ .Site.Params.privacyUrl | default "/politique-de-confidentialite" }}" target="_blank" rel="noopener">Politique de confidentialité</a></span>
+      </label>
+    </div>
+
+    <button type="submit" id="sched-submit" class="sched-btn-primary">Réserver!</button>
   </form>
 
   <div id="sched-confirmation" class="sched-confirm" hidden>
-    <h2>Reservation Received</h2>
+    <h2>Réservation reçue!</h2>
     <p id="sched-confirm-text"></p>
     <div class="sched-confirm-actions">
-      <a id="sched-gcal-link" class="sched-btn-primary" target="_blank" rel="noopener">Add to Google Calendar</a>
-      <button type="button" id="sched-ics-btn" class="sched-btn-secondary">Download .ics</button>
+      <button type="button" id="sched-return-btn" class="sched-btn-primary">Retourner sur M-Toi!</button>
     </div>
   </div>
 </section>
+
+<div id="privacy-modal" style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:1rem;" onclick="if(event.target===this) closePrivacyModal();">
+  <div style="position:relative; width:100%; max-width:860px; height:min(86vh, 760px); background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.3);">
+    <button type="button" onclick="closePrivacyModal()" aria-label="Fermer" style="position:absolute; top:10px; right:12px; z-index:2; width:36px; height:36px; border-radius:999px; border:1px solid #e2e8f0; background:#fff; color:#182126; font-size:1.35rem; line-height:1; cursor:pointer;">&times;</button>
+    <iframe id="privacy-iframe" src="" title="Politique de confidentialité" style="width:100%; height:100%; border:0; overflow:auto;"></iframe>
+  </div>
+</div>
+<script>
+  (function() {
+    function resolvePrivacyUrl(href) {
+      if (href && href.indexOf('/politique-de-confidentialite') !== -1 && window.location.pathname.indexOf('/hugo-preview/') === 0 && href.indexOf('/hugo-preview/') === -1) {
+        return '/hugo-preview/menages-toi/politique-de-confidentialite/';
+      }
+      return href;
+    }
+    window.openPrivacyModal = function(url) {
+      var modal = document.getElementById('privacy-modal');
+      var iframe = document.getElementById('privacy-iframe');
+      if (!modal || !iframe) return;
+      iframe.src = resolvePrivacyUrl(url);
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    };
+    window.closePrivacyModal = function() {
+      var modal = document.getElementById('privacy-modal');
+      var iframe = document.getElementById('privacy-iframe');
+      if (!modal || !iframe) return;
+      modal.style.display = 'none';
+      iframe.src = '';
+      document.body.style.overflow = '';
+    };
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="politique-de-confidentialite"]') : null;
+      if (!a) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.openPrivacyModal(a.getAttribute('href'));
+    });
+    window.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') window.closePrivacyModal();
+    });
+  })();
+</script>
 {{ end }}

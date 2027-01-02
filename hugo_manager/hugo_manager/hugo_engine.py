@@ -512,7 +512,7 @@ def install_theme(site_name: str, repo_url: str, theme_name: str | None = None) 
 
 
 def apply_text_overrides(site_doc, output_dir: Path):
-	"""Apply universal build-time 'text::' overrides from Hugo Site text_blocks to static HTML."""
+	"""Apply universal build-time 'text::' overrides (text + font/size/color) to static HTML."""
 	import html as _html
 
 	overrides = []
@@ -520,18 +520,42 @@ def apply_text_overrides(site_doc, output_dir: Path):
 		if row.block_key and row.block_key.startswith("text::"):
 			orig = row.block_key[len("text::"):].strip()
 			if orig:
-				overrides.append((orig, row.content or ""))
+				overrides.append((
+					orig,
+					row.content or "",
+					(row.get("font_override") or "").strip(),
+					int(row.get("font_size_pt") or 0),
+					(row.get("color_override") or "").strip(),
+				))
 	if not overrides or not output_dir.exists():
 		return
 
 	for html_file in output_dir.rglob("*.html"):
 		try:
 			src = html_file.read_text(encoding="utf-8", errors="replace")
-			updated = src
-			for orig, repl in overrides:
-				safe_repl = "" if repl == "__HIDDEN__" else _html.escape(repl)
-				for candidate in (orig, _html.escape(orig)):
-					updated = updated.replace(f">{candidate}<", f">{safe_repl}<")
+			body_idx = src.lower().find("<body")
+			if body_idx != -1:
+				head_part, body_part = src[:body_idx], src[body_idx:]
+			else:
+				head_part, body_part = "", src
+			updated_body = body_part
+			for orig, repl, bfont, bsize, bcolor in overrides:
+				if repl == "__HIDDEN__":
+					safe_repl = ""
+				else:
+					safe_repl = _html.escape(repl)
+					styles = []
+					if bfont:
+						styles.append(f"font-family:'{bfont}',sans-serif")
+					if bsize > 0:
+						styles.append(f"font-size:{bsize}pt")
+					if bcolor:
+						styles.append(f"color:{bcolor}")
+					if styles:
+						safe_repl = f'<span style="{";".join(styles)}">{safe_repl}</span>'
+				for candidate in dict.fromkeys((orig, _html.escape(orig))):
+					updated_body = updated_body.replace(f">{candidate}<", f">{safe_repl}<")
+			updated = head_part + updated_body
 			if updated != src:
 				html_file.write_text(updated, encoding="utf-8")
 		except Exception:
